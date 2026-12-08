@@ -5,11 +5,2087 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#152c32">
   <title>TurnLab | 모의투자 터미널</title>
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="market.js"></script>
-  <script defer src="session.js"></script>
-  <script defer src="chart.js"></script>
-  <script defer src="app.js"></script>
+  <style>
+:root {
+  color-scheme: light;
+  --page: #f1f4f5;
+  --surface: #fff;
+  --ink: #192e34;
+  --muted: #607078;
+  --subtle: #77878d;
+  --line: #dce3e5;
+  --light: #eef2f3;
+  --nav: #142c32;
+  --teal: #087b70;
+  --teal-dark: #065f58;
+  --mint: #e1f3ed;
+  --up: #c24b50;
+  --down: #366db3;
+  --ma5: #c49445;
+  --ma20: #897ab1;
+  --radius: 12px;
+  font-family: Inter,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--page);
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 300px;
+}
+
+button,input,select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+button,a,input,select,canvas[tabindex] {
+  outline-offset: 3px;
+}
+
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible {
+  outline: 2px solid #138e80;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+button:not(:disabled) {
+  transition: background-color .15s,color .15s,border-color .15s;
+}
+
+input,select {
+  min-width: 0;
+}
+
+input[type=search]::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+h1,h2,h3,p,dl,dd {
+  margin: 0;
+}
+
+button i,span i,h2 i,h3 i {
+  flex: none;
+}
+
+i[data-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+  font-style: normal;
+  flex: none;
+}
+
+i[data-icon] canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[hidden] {
+  display: none!important;
+}
+
+.shell {
+  width: min(100% - 64px,1664px);
+  margin-inline: auto;
+}
+
+.up {
+  color: var(--up)!important;
+}
+
+.down {
+  color: var(--down)!important;
+}
+
+.flat {
+  color: var(--muted);
+}
+
+.topbar {
+  background: var(--nav);
+  color: #fff;
+  box-shadow: inset 0 -1px #284047;
+}
+
+.mast {
+  display: flex;
+  height: 62px;
+  align-items: stretch;
+  gap: 40px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f5fbfa;
+  font-size: 24px;
+  letter-spacing: -1.3px;
+  font-weight: 740;
+  padding: 0;
+}
+
+.brand-light {
+  font-weight: 480;
+}
+
+.brand-mark {
+  width: 33px;
+  height: 33px;
+  border-radius: 9px;
+  background: #a3ecd5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.brand-mark b {
+  width: 4px;
+  height: 12px;
+  border-radius: 1px;
+  background: #174b47;
+  position: relative;
+  transform: translateY(4px);
+}
+
+.brand-mark b:before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1.5px;
+  background: inherit;
+  left: 1.25px;
+}
+
+.brand-mark b:nth-child(2) {
+  height: 16px;
+  transform: translateY(-1px);
+}
+
+.brand-mark b:nth-child(3) {
+  height: 9px;
+  transform: translateY(-6px);
+}
+
+.main-nav,.header-tools {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+}
+
+.main-nav button,.header-tools button {
+  color: #aec0c3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.main-nav button {
+  padding: 0 15px;
+  position: relative;
+}
+
+.main-nav button.nav-current {
+  color: #e6fff5;
+}
+
+.main-nav button.nav-current:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  background: #8de2c8;
+  left: 12px;
+  right: 12px;
+  border-radius: 3px 3px 0 0;
+}
+
+.main-nav button:hover,.header-tools button:hover {
+  color: #fff;
+  background: #203d43;
+}
+
+.header-tools {
+  margin-left: auto;
+  align-items: center;
+  gap: 11px;
+}
+
+.header-tools button {
+  font-weight: 500;
+  padding: 8px;
+  border-radius: 5px;
+}
+
+.header-divider {
+  height: 15px;
+  width: 1px;
+  background: #3a5156;
+}
+
+.workspace {
+  padding-block: 25px 12px;
+}
+
+.workspace-head,.head-title,.market-date,.turn-box,.next,.metric-label,.metric-foot,.panel-head,.panel-head h2,.chart-toolbar,.chart-toolbar h3,.quote-identity,.stock-title,.plot-legend,.order-line,.record-heading,.text-button,.secondary,.list-footer,.advice strong {
+  display: flex;
+  align-items: center;
+}
+
+.workspace-head,.panel-head,.chart-toolbar,.order-line,.record-heading {
+  justify-content: space-between;
+}
+
+.head-title {
+  gap: 12px;
+}
+
+.head-title h1 {
+  font-size: clamp(24px,2.05vw,34px);
+  letter-spacing: -1.8px;
+  line-height: 1.3;
+  font-weight: 740;
+}
+
+.session-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #e2eee9;
+  color: #276456;
+  border: 1px solid #cbdfd6;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: 5px;
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+
+.session-badge:before,.status-dot {
+  content: "";
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #39987c;
+  flex: none;
+}
+
+.market-date {
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.market-date i {
+  width: 14px;
+  height: 14px;
+}
+
+.small-divider {
+  height: 10px;
+  width: 1px;
+  background: #c2cdcf;
+  margin-inline: 1px;
+}
+
+.turn-box {
+  gap: 21px;
+}
+
+.turn-number {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.6px;
+  color: var(--muted);
+}
+
+.turn-number b {
+  font: 650 28px/1.1 Inter,"Segoe UI",sans-serif;
+  letter-spacing: -1px;
+}
+
+.turn-number div>span {
+  font-size: 14px;
+  color: var(--subtle);
+  font-weight: 500;
+}
+
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--teal);
+  color: #fff;
+  border-radius: 7px;
+  font-weight: 700;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--teal-dark);
+}
+
+.primary:disabled {
+  background: #cbd5d5;
+  color: #53676b;
+}
+
+.next {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.next i {
+  width: 16px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1.16fr 1fr 1fr 1fr;
+  gap: 12px;
+  margin: 19px 0;
+}
+
+.metric,.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.metric {
+  min-width: 0;
+  padding: 14px 17px 13px;
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  gap: 7px;
+}
+
+.metric-label i {
+  width: 15px;
+  height: 15px;
+}
+
+.metric-value {
+  font-size: clamp(22px,1.75vw,30px);
+  letter-spacing: -.9px;
+  font-weight: 680;
+  line-height: 1.3;
+  margin-top: 5px;
+  white-space: nowrap;
+}
+
+.metric-value small {
+  font-size: 13px;
+  margin-left: 4px;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+
+.metric-foot {
+  font-size: 11px;
+  color: var(--muted);
+  gap: 6px;
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+.metric-foot b {
+  font-weight: 600;
+}
+
+.market-metric {
+  background: #1d393d;
+  color: #fff;
+  border-color: #1d393d;
+}
+
+.market-metric .metric-label {
+  color: #d2e5df;
+}
+
+.market-metric .metric-label i {
+  color: #8fdbc5;
+}
+
+.market-metric .metric-foot {
+  color: #c4dcda;
+  position: relative;
+  z-index: 1;
+}
+
+.market-metric .metric-value {
+  position: relative;
+  z-index: 1;
+}
+
+.index-badge {
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #2e514d;
+  color: #b8f2dd;
+  font-weight: 650;
+}
+
+.market-metric canvas {
+  position: absolute;
+  width: 41%;
+  max-width: 160px;
+  height: 55px;
+  bottom: 11px;
+  right: 6px;
+}
+
+.breadth-main {
+  display: flex;
+  gap: 13px;
+  align-items: baseline;
+  margin: 10px 0 12px;
+}
+
+.breadth-main span {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.breadth-main b {
+  font-size: 19px;
+  margin-left: 3px;
+  line-height: 1;
+  letter-spacing: -.6px;
+}
+
+.breadth-main .even b {
+  font-size: 15px;
+}
+
+.breadth-bar {
+  height: 5px;
+  display: flex;
+  gap: 2px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.breadth-bar span:nth-child(1) {
+  background: #d78383;
+}
+
+.breadth-bar span:nth-child(2) {
+  background: #c0c9ca;
+}
+
+.breadth-bar span:nth-child(3) {
+  background: #7a9fc9;
+}
+
+.terminal-grid {
+  display: grid;
+  grid-template-columns: minmax(215px,.94fr) minmax(0,2.45fr) minmax(250px,1.03fr);
+  gap: 15px;
+  align-items: start;
+}
+
+.panel {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.middle-col,.right-col {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+
+.panel-head {
+  gap: 8px;
+  padding: 17px 17px 13px;
+  min-height: 48px;
+}
+
+.panel-head h2,.chart-toolbar h3 {
+  font-weight: 700;
+  letter-spacing: -.55px;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.panel-head h2 i,.chart-toolbar h3 i {
+  width: 17px;
+  height: 17px;
+  color: #486267;
+}
+
+.count,.quiet-tag,.group-chip {
+  font-size: 10px;
+  white-space: nowrap;
+  line-height: 1.4;
+  border-radius: 4px;
+  letter-spacing: 0;
+  font-weight: 650;
+}
+
+.count {
+  background: #edf2f2;
+  color: #536b6f;
+  padding: 2px 6px;
+}
+
+.quiet-tag {
+  background: #f1f4f4;
+  color: #62757a;
+  padding: 3px 7px;
+}
+
+.stock-tools {
+  padding: 0 15px;
+}
+
+.search {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 6px;
+  background: #f4f6f7;
+  border: 1px solid #e4e9ea;
+  padding: 0 9px;
+  color: #718188;
+}
+
+.search i {
+  height: 15px;
+  width: 15px;
+}
+
+.search input {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  font-size: 12px;
+  outline: none;
+}
+
+.search:focus-within {
+  border-color: var(--teal);
+}
+
+.search input::placeholder {
+  color: #78898e;
+}
+
+.filter-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 10px 0;
+}
+
+.watch-tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.watch-tabs button {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 4px 7px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 550;
+}
+
+.watch-tabs button i {
+  width: 12px;
+  height: 12px;
+}
+
+.watch-tabs .active {
+  background: #dfefe9;
+  color: #146656;
+  font-weight: 700;
+}
+
+.filter-line select {
+  font-size: 11px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  max-width: 84px;
+  cursor: pointer;
+}
+
+.list-legend {
+  padding: 7px 16px;
+  font-size: 10px;
+  background: #f8f9fa;
+  color: var(--muted);
+  border-block: 1px solid #e9eded;
+  display: flex;
+  justify-content: space-between;
+}
+
+.stock-list {
+  height: 520px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd7d8 transparent;
+}
+
+.stock-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  min-height: 48px;
+  gap: 6px;
+  padding: 7px 15px;
+  border-bottom: 1px solid #eff2f2;
+  border-left: 3px solid transparent;
+}
+
+.stock-row:hover {
+  background: #f6f9f8;
+}
+
+.stock-row.selected {
+  background: #e9f5f0;
+  border-left-color: #138779;
+}
+
+.stock-names,.stock-quotes {
+  display: grid;
+  gap: 2px;
+}
+
+.stock-names {
+  min-width: 0;
+}
+
+.stock-names b {
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -.35px;
+}
+
+.stock-names small,.code,.stock-meta {
+  font-size: 10.5px;
+  color: var(--subtle);
+  font-weight: 490;
+}
+
+.stock-quotes {
+  text-align: right;
+  flex: none;
+}
+
+.stock-quotes b {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.stock-quotes small {
+  font-weight: 550;
+  font-size: 10.5px;
+}
+
+.list-footer {
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 10.5px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  background: #fcfdfd;
+}
+
+.list-footer .status-dot {
+  width: 5px;
+  height: 5px;
+  background: #829a95;
+}
+
+.stock-empty {
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.8;
+  color: var(--muted);
+  padding: 27px 12px;
+}
+
+.quote-head {
+  padding: 19px 21px 14px;
+}
+
+.quote-identity {
+  gap: 10px;
+}
+
+.company-mark {
+  background: #e0f3ea;
+  color: #176350;
+  width: 39px;
+  height: 39px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.company-mark i {
+  width: 25px;
+  height: 25px;
+}
+
+.stock-title {
+  gap: 7px;
+}
+
+.stock-title h2 {
+  font-size: 21px;
+  letter-spacing: -1px;
+  line-height: 1.25;
+}
+
+.group-chip {
+  background: #eff4f3;
+  border: 1px solid #dbe5e1;
+  color: #4b6d60;
+  padding: 1px 5px;
+}
+
+.stock-meta {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: #718086;
+}
+
+.icon-btn:hover {
+  background: #f0f4f4;
+}
+
+.quote-identity>.icon-btn {
+  margin-left: auto;
+  border: 1px solid var(--line);
+}
+
+.icon-btn.favorited {
+  color: #ad7e26;
+  background: #fcf4df;
+  border-color: #e9d7a4;
+}
+
+.quote-numbers {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 11px;
+  flex-wrap: wrap;
+}
+
+.quote-numbers strong {
+  font-size: clamp(30px,2.35vw,40px);
+  line-height: 1.1;
+  letter-spacing: -1.4px;
+  font-weight: 690;
+}
+
+.won {
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.quote-numbers>span:last-child {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -.15px;
+  margin-left: 6px;
+}
+
+.chart-toolbar {
+  border-top: 1px solid #e6ebec;
+  padding: 12px 17px 4px;
+  gap: 8px;
+}
+
+.chart-toolbar h3 {
+  font-size: 14px;
+}
+
+.range-tabs {
+  display: flex;
+  gap: 1px;
+  background: #f1f4f4;
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.range-tabs button {
+  font-size: 10.5px;
+  color: var(--muted);
+  padding: 4px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.range-tabs button.active {
+  background: white;
+  color: #175f53;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px #dce4e2;
+}
+
+.plot-legend {
+  gap: 12px;
+  padding: 5px 20px 1px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.ma-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ma-legend:before {
+  content: "";
+  width: 11px;
+  height: 2px;
+  background: var(--ma5);
+}
+
+.ma20:before {
+  background: var(--ma20);
+}
+
+.plot-unit {
+  margin-left: auto;
+}
+
+.chart-wrap {
+  position: relative;
+  height: clamp(241px,19.8vw,315px);
+  margin: 0 9px 9px 12px;
+}
+
+.chart-wrap canvas,.equity-plot canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.chart-wrap canvas {
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.chart-tooltip {
+  position: absolute;
+  inset: auto auto auto auto;
+  pointer-events: none;
+  z-index: 2;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #193339f2;
+  color: #f5fafa;
+  line-height: 1.65;
+  font-size: 10.5px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #203a3d20;
+}
+
+.chart-tooltip b {
+  color: #a7ebd3;
+}
+
+.text-button {
+  color: var(--muted);
+  font-size: 11px;
+  gap: 3px;
+  font-weight: 550;
+  padding: 3px 0;
+}
+
+.text-button:hover {
+  color: var(--teal);
+}
+
+.text-button i {
+  width: 12px;
+  height: 12px;
+}
+
+.news-pane .panel-head {
+  padding-bottom: 8px;
+}
+
+.news-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  padding: 11px 0;
+  border-top: 1px solid #eef1f2;
+}
+
+.news-row:hover .news-title {
+  color: var(--teal);
+}
+
+#news-list {
+  padding: 0 17px 5px;
+}
+
+.news-tag {
+  flex: none;
+  display: inline-flex;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 17px;
+  min-width: 31px;
+  padding: 0 5px;
+  border-radius: 4px;
+  margin-top: 1px;
+}
+
+.news-good {
+  background: #faeaeb;
+  color: #a34348;
+}
+
+.news-bad {
+  background: #e9eff9;
+  color: #42679b;
+}
+
+.news-title {
+  display: block;
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: -.23px;
+}
+
+.news-time {
+  display: block;
+  color: var(--subtle);
+  font-size: 10.5px;
+  margin-top: 3px;
+}
+
+.news-row .news-arrow {
+  margin-left: auto;
+  align-self: center;
+  color: #8a999c;
+  width: 13px;
+  height: 13px;
+}
+
+.order-pane .panel-head {
+  padding-bottom: 12px;
+}
+
+#order-form {
+  padding: 0 16px 16px;
+}
+
+.order-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  background: #eef2f2;
+  border-radius: 7px;
+  margin-bottom: 15px;
+}
+
+.order-sides button {
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  border-radius: 5px;
+  line-height: 1.5;
+}
+
+.order-sides #buy-tab.active {
+  background: #d9eee7;
+  color: #12634f;
+}
+
+.order-sides #sell-tab.active {
+  background: #dfe9f6;
+  color: #365e96;
+}
+
+.order-line,.qty-label {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.order-line strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.price-line {
+  margin-bottom: 12px;
+}
+
+.price-line strong {
+  font-size: 14px;
+}
+
+.qty-label {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.stepper {
+  display: flex;
+  height: 35px;
+  border: 1px solid #cfdadb;
+  border-radius: 6px;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.stepper button {
+  width: 34px;
+  font-size: 18px;
+  color: #52696d;
+  background: #f7f9f9;
+}
+
+.stepper button:hover {
+  background: #e7eeed;
+}
+
+.stepper div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+
+.stepper input {
+  width: 6ch;
+  max-width: 80%;
+  text-align: right;
+  border: 0;
+  background: transparent;
+  font-weight: 650;
+  font-size: 14px;
+}
+
+.stepper div span {
+  font-size: 11px;
+  color: var(--muted);
+  padding-right: 3ch;
+}
+
+.allocations {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.allocations button {
+  flex: 1;
+  border: 1px solid #e0e6e6;
+  padding: 3px 0;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.allocations button:hover {
+  background: #edf6f2;
+}
+
+.available {
+  margin: 14px 0 10px;
+  font-size: 11px;
+}
+
+.available strong {
+  font-size: 12px;
+}
+
+.total-line {
+  border-top: 1px dashed #d8e1e1;
+  padding-top: 10px;
+}
+
+.total-line strong {
+  font-size: 18px;
+  letter-spacing: -.6px;
+}
+
+.order-submit {
+  width: 100%;
+  height: 38px;
+  font-size: 13px;
+  margin-top: 11px;
+}
+
+.order-submit.sell {
+  background: #42699a;
+}
+
+.order-submit.sell:hover:not(:disabled) {
+  background: #33577f;
+}
+
+.form-error {
+  font-size: 11px;
+  color: #a64444;
+  line-height: 1.55;
+  margin-top: 5px;
+}
+
+.info-pane .panel-head {
+  padding-bottom: 9px;
+}
+
+#stock-info,.details {
+  padding: 0 17px 12px;
+}
+
+.detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  padding: 3px 0;
+}
+
+.detail-row dt {
+  color: var(--muted);
+}
+
+.detail-row dd {
+  font-weight: 600;
+  text-align: right;
+}
+
+.detail-row.rule {
+  border-top: 1px solid #e8eded;
+  margin-top: 6px;
+  padding-top: 7px;
+}
+
+.advice {
+  border: 1px solid #c4e0d7;
+  background: #edf7f1;
+  margin: 0 15px 12px;
+  padding: 10px 11px;
+  border-radius: 7px;
+}
+
+.advice strong {
+  gap: 5px;
+  color: #206348;
+  font-size: 12px;
+}
+
+.advice p {
+  font-size: 11.5px;
+  line-height: 1.7;
+  margin-top: 5px;
+}
+
+.advice i {
+  width: 14px;
+  height: 14px;
+}
+
+.holdings-panel {
+  grid-column: 1/-1;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+th,td {
+  padding: 10px 16px;
+  text-align: right;
+  font-size: 12px;
+  border-top: 1px solid #edf0f1;
+}
+
+th {
+  font-size: 10.5px;
+  color: #5b6b72;
+  font-weight: 550;
+  background: #f6f8f8;
+}
+
+td:first-child,th:first-child {
+  text-align: left;
+}
+
+td {
+  font-weight: 530;
+}
+
+.table-stock {
+  font-weight: 650;
+  padding: 0;
+}
+
+.table-stock:hover {
+  color: var(--teal);
+}
+
+.table-stock small {
+  color: var(--muted);
+  font-size: 10px;
+  margin-left: 8px;
+  font-weight: 400;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  margin: 0 16px;
+  padding: 19px 5px;
+  border-top: 1px solid #edf0f1;
+  line-height: 1.7;
+}
+
+.empty-state i {
+  width: 20px;
+  height: 20px;
+  color: #8ca6a4;
+}
+
+.record-heading {
+  margin: 4px 0 12px;
+}
+
+.record-heading h2 {
+  font-size: 18px;
+  letter-spacing: -.7px;
+}
+
+.secondary {
+  border: 1px solid #ccd8d8;
+  background: #fff;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 8px 12px;
+  justify-content: center;
+  gap: 7px;
+}
+
+.secondary:hover {
+  background: #edf4f2;
+}
+
+.secondary i {
+  width: 15px;
+  height: 15px;
+}
+
+.record-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 15px;
+}
+
+.record-top .details .detail-row {
+  font-size: 13px;
+  padding-block: 5px;
+}
+
+.record-list {
+  margin-top: 15px;
+}
+
+.equity-plot {
+  height: 170px;
+  margin: 0 15px 9px;
+}
+
+.record-tabs {
+  display: flex;
+  gap: 14px;
+  margin-inline: 16px;
+}
+
+.record-tabs button {
+  border-bottom: 2px solid transparent;
+  padding: 13px 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.record-tabs button.active {
+  border-color: var(--teal);
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.record-list .table-wrap {
+  max-height: 400px;
+}
+
+.record-list th {
+  position: sticky;
+  top: 0;
+}
+
+.notice {
+  border: 1px solid #e4d3ad;
+  background: #fff7e6;
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: #755b2a;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #6b7b80;
+  font-size: 10.5px;
+  padding: 18px 2px 3px;
+}
+
+footer>span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+footer b {
+  font-weight: 500;
+}
+
+.toast {
+  position: fixed;
+  z-index: 9;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: #1e393b;
+  color: #fff;
+  padding: 11px 17px;
+  max-width: 92vw;
+  font-size: 13px;
+  box-shadow: 0 5px 22px #12312e24;
+  text-align: center;
+}
+
+dialog {
+  width: min(490px,calc(100% - 32px));
+  padding: 0;
+  border: 1px solid #d1dddd;
+  border-radius: 14px;
+  color: var(--ink);
+  box-shadow: 0 15px 70px #152d3b38;
+  max-height: 85dvh;
+  overflow: auto;
+}
+
+dialog::backdrop {
+  background: #10272c65;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 21px 12px;
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+  border-bottom: 1px solid var(--light);
+}
+
+.dialog-head h2 {
+  font-size: 18px;
+  letter-spacing: -.6px;
+}
+
+#dialog-body {
+  padding: 18px 21px 21px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#dialog-body h3 {
+  font-size: 14px;
+  margin: 13px 0 4px;
+}
+
+#dialog-body h3:first-child {
+  margin-top: 0;
+}
+
+#dialog-body p {
+  color: #50656b;
+  font-size: 12.5px;
+}
+
+#dialog-body .field {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+  font-size: 12px;
+  color: #51656a;
+}
+
+#dialog-body .field input,#dialog-body .field select,.archive-select {
+  padding: 8px 9px;
+  border: 1px solid #cfdada;
+  background: #fbfcfc;
+  border-radius: 5px;
+  width: 100%;
+  color: var(--ink);
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.dialog-actions .primary,.dialog-actions .secondary {
+  min-height: 37px;
+  padding: 6px 13px;
+}
+
+.dialog-note {
+  padding: 9px 11px;
+  background: #f1f5f4;
+  border-radius: 5px;
+  margin: 10px 0;
+}
+
+.dialog-story {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--light);
+}
+
+.dialog-story:first-child {
+  padding-top: 0;
+}
+
+.dialog-story .news-tag {
+  margin-right: 6px;
+}
+
+.dialog-story time {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dialog-story h3 {
+  margin: 4px 0!important;
+}
+
+.dialog-story summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.dialog-story summary::-webkit-details-marker {
+  display: none;
+}
+
+.help-steps {
+  padding-left: 20px;
+}
+
+.help-steps li {
+  padding-left: 2px;
+  margin: 6px 0;
+  color: #50656b;
+}
+
+.export-options {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.export-options button {
+  justify-content: space-between;
+}
+
+.archive {
+  margin-top: 16px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.archive summary {
+  cursor: pointer;
+  color: #51656a;
+  font-size: 12px;
+}
+
+.archive-select {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.export-hint {
+  margin-top: 9px;
+}
+
+.ending {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.ending div {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px;
+}
+
+.ending small,.ending b {
+  display: block;
+}
+
+.ending small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ending b {
+  font-size: 17px;
+}
+
+@media(min-width:1650px) {
+  .stock-row {
+    min-height: 53px;
+  }
+  .stock-list {
+    height: 571px;
+  }
+  .panel-head {
+    padding-block: 18px 14px;
+  }
+  .news-row {
+    padding-block: 13px;
+  }
+  .order-line,.qty-label {
+    font-size: 13px;
+  }
+  .detail-row {
+    font-size: 12.5px;
+  }
+}
+
+@media(max-width:1190px) {
+  .shell {
+    width: calc(100% - 36px);
+  }
+  .terminal-grid {
+    grid-template-columns: 205px minmax(0,1fr) 240px;
+    gap: 11px;
+  }
+  .middle-col,.right-col {
+    gap: 11px;
+  }
+  .metric {
+    padding: 12px;
+  }
+  .summary-grid {
+    gap: 8px;
+  }
+  .chart-toolbar {
+    padding-inline: 12px;
+  }
+  .range-tabs button {
+    padding: 4px 5px;
+  }
+  .stock-row {
+    padding-inline: 10px;
+  }
+  .stock-tools {
+    padding-inline: 10px;
+  }
+  .quote-head {
+    padding-inline: 16px;
+  }
+  .chart-wrap {
+    margin-inline: 6px;
+  }
+  .panel-head {
+    padding-inline: 13px;
+  }
+  .breadth-main {
+    gap: 8px;
+  }
+  .market-metric canvas {
+    width: 34%;
+  }
+}
+
+@media(max-width:1000px) {
+  .terminal-grid {
+    grid-template-columns: 210px minmax(0,1fr);
+  }
+  .middle-col {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .right-col {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .stock-list {
+    height: calc(468px + 5vw);
+  }
+  .chart-wrap {
+    height: 266px;
+  }
+  .metric-label {
+    font-size: 11px;
+  }
+  .breadth-main {
+    gap: 6px;
+  }
+  .breadth-main b {
+    font-size: 16px;
+  }
+  .market-metric canvas {
+    width: 31%;
+  }
+  .mast {
+    gap: 23px;
+  }
+  .detail-row {
+    padding-block: 4px;
+  }
+  .stock-pane {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .summary-grid {
+    grid-template-columns: 1.1fr 1fr 1.1fr .9fr;
+  }
+  .metric-value {
+    font-size: 22px;
+  }
+}
+
+@media(max-width:760px) {
+  .shell {
+    width: calc(100% - 26px);
+  }
+  .workspace {
+    padding-top: 16px;
+  }
+  .mast {
+    height: 54px;
+    gap: 15px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 7px;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    transform: scale(.95);
+  }
+  .main-nav {
+    gap: 0;
+  }
+  .main-nav button {
+    font-size: 12px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .main-nav button i {
+    display: none;
+  }
+  .header-tools {
+    gap: 0;
+  }
+  .header-tools button {
+    padding: 7px;
+  }
+  .header-tools button span,.header-divider {
+    display: none;
+  }
+  .head-title {
+    gap: 6px;
+  }
+  .head-title h1 {
+    font-size: 23px;
+  }
+  .session-badge {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
+  .market-date {
+    font-size: 10.5px;
+    margin-top: 5px;
+  }
+  .turn-box {
+    gap: 10px;
+  }
+  .turn-number {
+    gap: 2px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .turn-number b {
+    font-size: 19px;
+  }
+  .turn-number div>span {
+    font-size: 11px;
+  }
+  .eyebrow {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .next {
+    min-height: 35px;
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .next i {
+    width: 13px;
+  }
+  .summary-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin: 14px 0;
+  }
+  .metric {
+    padding: 10px 12px;
+  }
+  .metric-value {
+    font-size: 21px;
+    margin-top: 3px;
+  }
+  .metric-foot {
+    font-size: 10px;
+  }
+  .breadth-main {
+    gap: 10px;
+    margin: 7px 0;
+  }
+  .breadth-bar {
+    height: 4px;
+  }
+  .market-metric canvas {
+    width: 37%;
+    height: 43px;
+  }
+  .terminal-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .terminal-grid>* {
+    width: 100%;
+  }
+  .stock-pane {
+    order: 0;
+  }
+  .middle-col {
+    order: 1;
+  }
+  .right-col {
+    order: 2;
+    gap: 10px;
+  }
+  .holdings-panel {
+    order: 3;
+  }
+  .stock-pane .panel-head {
+    padding: 10px 12px 7px;
+    min-height: 34px;
+  }
+  .stock-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px 6px;
+  }
+  .search {
+    flex: 1;
+    height: 29px;
+  }
+  .filter-line {
+    margin: 0;
+    gap: 6px;
+  }
+  .list-legend,.list-footer {
+    display: none;
+  }
+  .stock-list {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    height: auto;
+    padding: 0 10px 7px;
+    gap: 4px;
+    scrollbar-width: thin;
+  }
+  .stock-row {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 3px;
+    width: 112px;
+    min-height: 47px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 4px 7px;
+  }
+  .stock-row.selected {
+    border-color: #92bfae;
+  }
+  .stock-names small {
+    display: none;
+  }
+  .stock-names b {
+    font-size: 11px;
+  }
+  .stock-quotes {
+    display: flex;
+    gap: 5px;
+    align-items: baseline;
+  }
+  .stock-quotes b {
+    font-size: 10px;
+  }
+  .stock-quotes small {
+    font-size: 9px;
+  }
+  .stock-empty {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .chart-wrap {
+    height: 255px;
+  }
+  .record-top {
+    grid-template-columns: 1fr;
+  }
+  .summary-grid .metric-value small {
+    font-size: 11px;
+  }
+  .record-top .details .detail-row {
+    padding-block: 2px;
+  }
+  .market-date i {
+    width: 12px;
+  }
+  .record-list th,.record-list td,th,td {
+    padding: 8px 10px;
+  }
+  .table-stock small {
+    display: none;
+  }
+}
+
+@media(max-width:490px) {
+  .shell {
+    width: calc(100% - 20px);
+  }
+  .mast {
+    gap: 10px;
+  }
+  .main-nav button {
+    padding: 0 6px;
+  }
+  .main-nav button.nav-current:after {
+    left: 5px;
+    right: 5px;
+  }
+  .header-tools button {
+    padding: 5px;
+  }
+  .header-tools i {
+    width: 16px;
+    height: 16px;
+  }
+  .head-title {
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .session-badge {
+    margin-top: 3px;
+  }
+  .head-title h1 {
+    font-size: 20px;
+    letter-spacing: -1px;
+  }
+  .market-date {
+    gap: 4px;
+  }
+  .turn-box {
+    gap: 6px;
+  }
+  .next {
+    padding: 0 6px;
+  }
+  .summary-grid {
+    gap: 6px;
+  }
+  .breadth-main {
+    gap: 6px;
+  }
+  .metric {
+    padding: 9px 10px;
+  }
+  .metric-value {
+    font-size: 20px;
+  }
+  .market-metric canvas {
+    width: 30%;
+  }
+  .right-col {
+    grid-template-columns: 1fr;
+  }
+  .watch-tabs button {
+    padding: 4px;
+  }
+  .market-date .small-divider {
+    margin: 0;
+  }
+  .range-tabs button {
+    font-size: 10px;
+  }
+  .chart-toolbar h3 {
+    font-size: 13px;
+  }
+  .chart-toolbar h3 i {
+    width: 15px;
+  }
+  .chart-wrap {
+    height: 230px;
+  }
+  .quote-head {
+    padding: 15px;
+  }
+  .news-row {
+    padding-block: 9px;
+  }
+  .stock-title h2 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .mast { gap: 4px; }
+  .brand { font-size: 18px; gap: 4px; }
+  .main-nav button { font-size: 11px; padding-inline: 5px; }
+  .header-tools button { padding: 4px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+    transition: none!important;
+    scroll-behavior: auto!important;
+  }
+}
+
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -115,5 +2191,1396 @@
   <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-btn" id="dialog-close" aria-label="닫기"><i data-icon="x"></i></button></div><div id="dialog-body"></div></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
   <noscript>이 프로그램을 실행하려면 브라우저에서 자바스크립트를 허용해 주세요.</noscript>
+<script>
+/* Deterministic synthetic market. No data or clocks outside the simulated market are used. */
+(() => {
+  'use strict';
+
+  const START = '2026-12-08';
+  const MODEL = 'turnlab-market-1';
+  const DAY = 86400000;
+  const GROUPS = [
+    { id: 'A', count: 5, low: 100, high: 200, jump: .030, noise: .037 },
+    { id: 'B', count: 10, low: 10, high: 100, jump: .055, noise: .046 },
+    { id: 'C', count: 10, low: 1, high: 10, jump: .090, noise: .056 },
+    { id: 'D', count: 10, low: .5, high: 1, jump: .140, noise: .066 },
+    { id: 'E', count: 10, low: .1, high: .5, jump: .200, noise: .078 },
+    { id: 'S', count: 5, low: 200, high: 300, jump: .016, noise: .032 },
+  ];
+  const LIST = [
+    ['한빛반도체','반도체'],['서린모빌리티','자동차'],['온유금융','금융'],['해온에너지','에너지'],['이든바이오','바이오'],
+    ['누리소프트','소프트웨어'],['가온전지','이차전지'],['세림조선','조선'],['다온통신','통신'],['윤슬화학','화학'],['정원유통','유통'],['도담제약','제약'],['선우기계','기계'],['솔찬건설','건설'],['늘품소재','신소재'],
+    ['마루로보틱스','로봇'],['여울메디컬','의료기기'],['새온광학','광학'],['한결물류','물류'],['이솔게임즈','게임'],['하람식품','식품'],['미르센서','전자부품'],['푸른전력','전력'],['다울정밀','정밀기기'],['소담미디어','미디어'],
+    ['아람데이터','데이터'],['루온테크','전자부품'],['해담소재','신소재'],['라온패키징','반도체'],['도원환경','환경'],['세움장비','산업장비'],['하늘위성','우주항공'],['누림보안','정보보안'],['오름전기','전기장비'],['채움헬스','헬스케어'],
+    ['별하칩스','반도체'],['나루드론','항공장비'],['소율랩스','바이오'],['이음솔루션','소프트웨어'],['푸름모터스','자동차부품'],['온결시스템','전자장비'],['마음콘텐츠','콘텐츠'],['새결정밀','정밀기기'],['여명리빙','생활용품'],['다솜센싱','센서'],
+    ['태림전자','전자'],['해솔금융','금융'],['한울산업','복합산업'],['우림자동차','자동차'],['큰솔홀딩스','지주회사'],
+  ];
+  const NEWS = {
+    up: [
+      ['주요 고객사와 장기 공급 계약 체결','새 계약은 여러 분기에 걸쳐 매출에 반영될 예정이다. 회사는 안정적인 수주 물량을 확보했다고 설명했다.'],
+      ['분기 영업이익, 내부 목표치 상회','가상 실적 발표에서 영업이익이 당초 계획을 웃돌았다. 회사는 비용 절감과 수익성 개선을 배경으로 꼽았다.'],
+      ['해외 사업 확대 계획 발표','신규 파트너와의 협력을 통해 해외 매출 기반을 넓힐 계획이다. 세부 일정은 다음 분기에 공개할 예정이다.'],
+      ['신규 사업 수주 잔고 증가','분기 사업 현황에서 신규 수주 잔고가 늘어난 것으로 나타났다. 회사는 주요 고객의 수요가 이어지고 있다고 밝혔다.'],
+      ['운영 효율 개선으로 비용 부담 완화','업무 절차 개편 이후 비용 지표가 개선됐다. 회사는 절감한 예산을 기존 사업에 재투자할 계획이다.'],
+      ['핵심 사업 고객 재계약률 상승','회사 발표에 따르면 기존 고객의 재계약이 늘었다. 이번 수치는 다음 사업 계획에 반영될 예정이다.'],
+      ['협력사와 공동 개발 협약','협력사와 신규 기술을 함께 개발하기로 했다. 양사는 시범 사업을 마친 뒤 적용 범위를 정할 예정이다.'],
+      ['연간 매출 전망 상향 조정','회사는 최근 주문 추이를 반영해 연간 매출 전망을 높였다. 확정 실적은 결산 이후 발표된다.'],
+    ],
+    down: [
+      ['주요 사업 일정 지연 공시','회사 측은 협력사와의 일정 조정으로 사업 개시가 늦어진다고 밝혔다. 수정 일정은 아직 확정되지 않았다.'],
+      ['분기 영업비용 증가','운영비와 외부 서비스 비용이 당초 계획을 웃돌았다. 회사는 다음 분기 비용 계획을 재검토하고 있다.'],
+      ['핵심 고객사 주문 일부 연기','주요 고객이 예정된 주문 일부를 다음 분기로 미뤘다. 회사는 매출 인식 시기를 조정할 예정이다.'],
+      ['해외 사업 확대 계획 재검토','현지 수요 전망이 조정되면서 해외 사업 일정도 재검토에 들어갔다. 최종 결정은 차기 회의에서 이뤄진다.'],
+      ['신규 투자 집행 일정 조정','회사는 예상보다 높아진 사업비를 반영해 신규 투자 일정을 조정한다고 밝혔다.'],
+      ['분기 실적, 사업 계획 하회','주요 사업의 매출이 예상보다 낮았다. 회사는 다음 분기 사업 계획을 다시 검토하고 있다.'],
+      ['협력사 계약 갱신 협의 장기화','거래 조건을 둘러싼 협의가 이어지고 있다. 회사는 계약 확정 시점에 추가 내용을 공개할 예정이다.'],
+      ['경쟁 심화로 수익성 부담 확대','경쟁사의 공급 확대로 가격 협상 부담이 커졌다. 회사는 거래 조건과 비용 구조를 점검할 계획이다.'],
+    ],
+  };
+
+  function random(key) {
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+    return () => {
+      h = (h + 0x6d2b79f5) >>> 0;
+      let n = Math.imul(h ^ (h >>> 15), h | 1);
+      n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
+      return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const iso = time => new Date(time).toISOString().slice(0, 10);
+  function nextDay(date) {
+    let time = Date.parse(date) + DAY;
+    while ([0, 6].includes(new Date(time).getUTCDay())) time += DAY;
+    return iso(time);
+  }
+  function historyDates() {
+    const begin = new Date(START);
+    begin.setUTCFullYear(begin.getUTCFullYear() - 2);
+    const dates = [];
+    for (let t = begin.getTime(); t <= Date.parse(START); t += DAY) {
+      if (![0, 6].includes(new Date(t).getUTCDay())) dates.push(iso(t));
+    }
+    return dates;
+  }
+  function newsFor(key, date) {
+    const r = random(`${key}|news|${date}`);
+    return { sign: r() < .5 ? 1 : -1, item: Math.floor(r() * NEWS.up.length) };
+  }
+  function dayParams(stock, date, lastNews) {
+    const r = random(`${stock.key}|bar|${date}`);
+    const sign = r() < .6 ? lastNews.sign : -lastNews.sign;
+    // Jump frequency is conditional on the sign. Ordinary moves stay below 10%.
+    const size = r() < stock.group.jump ? .105 + .195 * r() ** 2 : .0015 + stock.group.noise * r() ** 1.7;
+    const change = sign * size;
+    return { change, gap: change * r() * .34 + (r() - .5) * .014,
+      wickUp: .001 + r() ** 2 * .017, wickDown: .001 + r() ** 2 * .017,
+      volume: Math.max(1, Math.round(stock.volumeBase * (.36 + 1.25 * r()) * (1 + 14 * size))), news: newsFor(stock.key, date) };
+  }
+  function makeBar(prev, date, p) {
+    const lower = Math.max(1, Math.ceil(prev * 7 / 10));
+    const upper = Math.floor(prev * 13 / 10);
+    const tick = x => Math.max(lower, Math.min(upper, Math.round(x)));
+    const close = tick(prev + Math.sign(p.change) * Math.max(1, Math.round(prev * Math.abs(p.change))));
+    const open = tick(prev * (1 + p.gap));
+    return { date, prev, open, close, high: tick(Math.max(open, close) * (1 + p.wickUp)),
+      low: tick(Math.min(open, close) * (1 - p.wickDown)), volume: p.volume, news: p.news };
+  }
+  function create(seed) {
+    const dates = historyDates();
+    const stocks = [];
+    for (const group of GROUPS) {
+      for (let j = 0; j < group.count; j++) {
+        const i = stocks.length;
+        const [name, sector] = LIST[i];
+        const code = String(710001 + i);
+        const key = `${MODEL}|${seed}|${code}`;
+        const r = random(`${key}|listing`);
+        const cap = (group.low + (.002 + .996 * r()) * (group.high - group.low)) * 1e12;
+        const anchor = Math.round((8500 + 96000 * r()) / 100) * 100;
+        const stock = { code, name, sector, group, key, bars: [], volumeBase: Math.round(170000 + 1300000 * r()),
+          eps: Math.round(anchor / (6 + 35 * r())), bps: Math.round(anchor / (.5 + 4 * r())), foreign: +(2 + r() * 57).toFixed(2) };
+        stock.dividend = Math.round(stock.eps * r() * .45 / 5) * 5;
+        let priorNews = newsFor(key, 'prehistory');
+        let product = 1;
+        const params = dates.map(date => {
+          const p = dayParams(stock, date, priorNews);
+          priorNews = p.news;
+          product *= 1 + p.change;
+          return p;
+        });
+        let prev = Math.max(10, Math.round(anchor / product));
+        params.forEach((p, n) => {
+          const bar = makeBar(prev, dates[n], p);
+          stock.bars.push(bar);
+          prev = bar.close;
+        });
+        stock.shares = Math.round(cap / prev);
+        stock.initialCap = stock.shares * prev;
+        stocks.push(stock);
+      }
+    }
+    const rawIndex = dates.map((_, i) => stocks.reduce((sum, s) => sum + s.shares * s.bars[i].close, 0));
+    // A common reference point makes the first decision day comparable across scenarios.
+    const divisor = rawIndex.at(-2) / 1000;
+    return { seed, dates, stocks, byCode: Object.fromEntries(stocks.map(s => [s.code, s])), divisor,
+      index: rawIndex.map(v => v / divisor), steps: 0 };
+  }
+  function advance(market) {
+    const date = nextDay(market.dates.at(-1));
+    let total = 0;
+    for (const s of market.stocks) {
+      const last = s.bars.at(-1);
+      const bar = makeBar(last.close, date, dayParams(s, date, last.news));
+      s.bars.push(bar);
+      total += s.shares * bar.close;
+    }
+    market.dates.push(date);
+    market.index.push(total / market.divisor);
+    market.steps++;
+  }
+  const pct = b => (b.close - b.prev) / b.prev * 100;
+  const isSurge = b => (b.close - b.prev) * 100 >= 10 * b.prev;
+  function story(stock, bar) {
+    const [title, body] = NEWS[bar.news.sign > 0 ? 'up' : 'down'][bar.news.item];
+    return { title: `${stock.name}, ${title}`, body, sign: bar.news.sign, date: bar.date };
+  }
+  function fundamentals(s) {
+    const b = s.bars.at(-1);
+    const cutoff = iso(Date.parse(b.date) - 52 * 7 * DAY + DAY);
+    const year = s.bars.filter(x => x.date >= cutoff);
+    return { high52: Math.max(...year.map(x => x.high)), low52: Math.min(...year.map(x => x.low)),
+      cap: s.shares * b.close, per: b.close / s.eps, pbr: b.close / s.bps };
+  }
+  // Euclidean nearest neighbours over previously observable returns, including only known outcomes.
+  function analogues(stock) {
+    const bars = stock.bars;
+    function features(i) {
+      const daily = pct(bars[i]);
+      const momentum = 100 * (bars[i].close / bars[i - 5].close - 1);
+      let meanAbs = 0;
+      for (let k = i - 9; k <= i; k++) meanAbs += Math.abs(pct(bars[k])) / 10;
+      return [daily, momentum, meanAbs];
+    }
+    const last = bars.length - 1;
+    const target = features(last);
+    const candidates = [];
+    for (let i = Math.max(9, last - 252); i < last; i++) candidates.push({ x: features(i), outcome: Math.abs(pct(bars[i + 1])) });
+    const scales = target.map((_, n) => {
+      const mean = candidates.reduce((v, c) => v + c.x[n], 0) / candidates.length;
+      return Math.sqrt(candidates.reduce((v, c) => v + (c.x[n] - mean) ** 2, 0) / candidates.length) || 1;
+    });
+    for (const c of candidates) c.distance = c.x.reduce((v, x, n) => v + ((x - target[n]) / scales[n]) ** 2, 0);
+    const nearby = candidates.sort((a, b) => a.distance - b.distance).slice(0, 20).map(c => c.outcome).sort((a, b) => a - b);
+    return { k: nearby.length, medianMove: (nearby[9] + nearby[10]) / 2 };
+  }
+  const api = { MODEL, START, GROUPS, DAY, create, advance, nextDay, pct, isSurge, story, fundamentals, analogues };
+  globalThis.TurnMarket = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const M = globalThis.TurnMarket;
+  const INITIAL_CASH = 10000000;
+  const DEFAULT_SEED = 'TURNLAB-2026';
+  const SCHEMA = 1;
+  const AI_MODEL = 'historical-knn20-v1';
+  const done = s => s.steps >= s.limit;
+  const turn = s => Math.min(s.steps + 1, s.limit);
+  const phase = s => s.mode === 'practice' ? 'practice' : s.steps < s.baseline ? 'baseline' : 'followup';
+  const eligible = s => !done(s) && s.lastDelta !== null && s.lastDelta < 0 && phase(s) !== 'baseline';
+  const assisted = s => eligible(s) && s.arm === 'assistant';
+  function create({ id, participant = 'PRACTICE', seed = DEFAULT_SEED, mode = 'practice', arm = 'assistant', limit = 30 }, now = new Date().toISOString()) {
+    if (!Number.isInteger(limit) || limit < 3 || limit > 120) throw Error('턴 수는 3~120 사이의 정수로 입력하세요.');
+    if (!['practice', 'research'].includes(mode) || !['assistant', 'control'].includes(arm)) throw Error('세션 조건을 확인하세요.');
+    return { schema: SCHEMA, marketModel: M.MODEL, aiModel: AI_MODEL, id, participant, seed, mode, arm, limit,
+      baseline: mode === 'research' ? Math.max(1, Math.floor(limit / 3)) : 0, initialCash: INITIAL_CASH,
+      createdAt: now, finishedAt: null, steps: 0, cash: INITIAL_CASH, positions: {}, realized: 0, startCash: INITIAL_CASH,
+      startEquity: INITIAL_CASH, lastDelta: null, previousRealized: null, previousLossSale: null,
+      seenAdvice: {}, orders: [], turns: [], events: [], revision: 0 };
+  }
+  function account(s, market) {
+    let value = 0, cost = 0;
+    for (const [code, pos] of Object.entries(s.positions)) {
+      value += market.byCode[code].bars.at(-1).close * pos.qty;
+      cost += pos.cost;
+    }
+    const equity = value + s.cash;
+    return { equity, value, cash: s.cash, cost, unrealized: value - cost, realized: s.realized, profit: equity - s.initialCash };
+  }
+  function event(s, market, type, data = {}, now = new Date().toISOString()) {
+    if (done(s)) return;
+    s.events.push({ seq: s.events.length + 1, turn: turn(s), date: market.dates.at(-1), time_utc: now, type, ...data });
+  }
+  function advice(s, stock) {
+    const model = M.analogues(stock);
+    const text = `지난 턴 평가자산이 ${Math.abs(s.lastDelta).toLocaleString('ko-KR')}원 줄었습니다. ${stock.name}의 과거 유사 거래일 ${model.k}개에서 다음 날 절대 등락률의 중앙값은 ${model.medianMove.toFixed(2)}%였습니다. 주문 전 선택 근거와 감당할 수 있는 손실을 확인해 보세요.`;
+    return { model: AI_MODEL, k: model.k, median_move_pct: model.medianMove, text };
+  }
+  function recordAdvice(s, market, code, message, now) {
+    if (!assisted(s) || s.seenAdvice[code]) return false;
+    s.seenAdvice[code] = true;
+    event(s, market, 'advice_display', { code, ...message }, now);
+    return true;
+  }
+  function trade(s, market, side, code, qty, now = new Date().toISOString()) {
+    if (done(s)) throw Error('모든 거래 턴이 종료되었습니다.');
+    if (!['buy','sell'].includes(side) || !Object.hasOwn(market.byCode, code)) throw Error('주문 종목과 유형을 확인하세요.');
+    if (!Number.isSafeInteger(qty) || qty <= 0) throw Error('주문 수량은 1주 이상의 정수로 입력하세요.');
+    const stock = market.byCode[code], b = stock.bars.at(-1);
+    const price = b.close, amount = price * qty;
+    const pos = s.positions[code] || { qty: 0, cost: 0 };
+    const cashBefore = s.cash;
+    let realized = 0;
+    if (side === 'buy') {
+      if (!Number.isSafeInteger(amount) || amount > s.cash) throw Error('주문 가능 금액을 초과했습니다.');
+      s.cash -= amount;
+      s.positions[code] = { qty: pos.qty + qty, cost: pos.cost + amount };
+    } else {
+      if (qty > pos.qty) throw Error('보유 수량을 초과했습니다.');
+      const basis = qty === pos.qty ? pos.cost : pos.cost * qty / pos.qty;
+      realized = amount - basis;
+      s.cash += amount;
+      s.realized += realized;
+      if (pos.qty === qty) delete s.positions[code];
+      else s.positions[code] = { qty: pos.qty - qty, cost: pos.cost - basis };
+    }
+    const order = { seq: s.orders.length + 1, turn: turn(s), date: b.date, time_utc: now, code, name: stock.name,
+      group: stock.group.id, side, qty, price, amount, observed_return_pct: M.pct(b), surge: M.isSurge(b),
+      news_sign: b.news.sign, realized_pnl: realized, cash_before: cashBefore, cash_after: s.cash, position_after: s.positions[code]?.qty || 0,
+      entry_equity_change: s.lastDelta, loss_at_entry: s.lastDelta === null ? null : s.lastDelta < 0,
+      phase: phase(s), advice_for_stock_seen: !!s.seenAdvice[code], any_advice_seen: Object.keys(s.seenAdvice).length > 0 };
+    s.orders.push(order);
+    event(s, market, 'order', { code, order_seq: order.seq }, now);
+    return order;
+  }
+  function decision(s, market) {
+    const orders = s.orders.filter(o => o.turn === turn(s));
+    const buys = orders.filter(o => o.side === 'buy');
+    const buyTotal = buys.reduce((v, o) => v + o.amount, 0);
+    const surgeTotal = buys.reduce((v, o) => v + (o.surge ? o.amount : 0), 0);
+    return { turn: turn(s), date: market.dates.at(-1), phase: phase(s), status: 'open',
+      equity_at_entry: s.startEquity, cash_at_entry: s.startCash, entry_equity_change: s.lastDelta,
+      loss_at_entry: s.lastDelta === null ? null : s.lastDelta < 0, previous_realized_pnl: s.previousRealized,
+      previous_loss_sale: s.previousLossSale, available_surges: market.stocks.filter(x => M.isSurge(x.bars.at(-1))).length,
+      available_stocks: market.stocks.length, surge_threshold_pct: 10, intervention_trigger: eligible(s),
+      any_advice_seen: Object.keys(s.seenAdvice).length > 0, order_count: orders.length, buy_count: buys.length,
+      buy_amount: buyTotal, surge_buy_amount: surgeTotal, any_surge_buy: surgeTotal > 0,
+      surge_buy_share: buyTotal ? surgeTotal / buyTotal : null, cash_after_orders: s.cash,
+      realized_pnl_this_turn: orders.reduce((v, o) => v + o.realized_pnl, 0), any_loss_sale: orders.some(o => o.realized_pnl < 0),
+      next_date: null, equity_after_move: null, pnl_after_move: null, closed_at_utc: null };
+  }
+  function next(s, market, now = new Date().toISOString()) {
+    if (done(s)) throw Error('모든 거래 턴이 종료되었습니다.');
+    const row = decision(s, market);
+    event(s, market, 'advance', {}, now);
+    M.advance(market);
+    const after = account(s, market);
+    const delta = after.equity - s.startEquity;
+    Object.assign(row, { status: 'closed', next_date: market.dates.at(-1), equity_after_move: after.equity, pnl_after_move: delta, closed_at_utc: now });
+    s.turns.push(row);
+    s.steps++;
+    s.startEquity = after.equity;
+    s.startCash = s.cash;
+    s.lastDelta = delta;
+    s.previousRealized = row.realized_pnl_this_turn;
+    s.previousLossSale = row.any_loss_sale;
+    s.seenAdvice = {};
+    if (done(s)) s.finishedAt = now;
+    return row;
+  }
+  function metadata(s) {
+    return { schema_version: SCHEMA, market_model: M.MODEL, ai_model: AI_MODEL, session_id: s.id, participant_id: s.participant,
+      mode: s.mode, arm: s.arm, market_seed: s.seed, baseline_turns: s.baseline, planned_turns: s.limit,
+      initial_cash_krw: s.initialCash, created_at_utc: s.createdAt, finished_at_utc: s.finishedAt };
+  }
+  function turnRows(s, market) { return done(s) ? [...s.turns] : [...s.turns, decision(s, market)]; }
+  const api = { INITIAL_CASH, DEFAULT_SEED, SCHEMA, AI_MODEL, create, done, turn, phase, eligible, assisted, account, event, advice, recordAdvice, trade, decision, next, metadata, turnRows };
+  globalThis.TurnSession = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const icons = {
+    layout: 'M3 4h18v16H3z M3 9h18 M9 9v11',
+    journal: 'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h4',
+    help: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M9.4 9a2.7 2.7 0 0 1 5.3.5c0 2-2.7 2.1-2.7 4 M12 17h.01',
+    sliders: 'M4 7h6 M14 7h6 M4 17h10 M18 17h2 M10 4v6h4V4z M14 14v6h4v-6z',
+    calendar: 'M4 5h16v16H4z M8 3v5 M16 3v5 M4 10h16 M8 14h2 M14 14h2',
+    'arrow-right': 'M4 12h15 M13 6l6 6-6 6',
+    'chevron-right': 'm9 5 7 7-7 7',
+    activity: 'M2 13h5l3-8 4 14 3-8h5',
+    bars: 'M3 20h18 M6 16V9 M12 16V4 M18 16v-5',
+    wallet: 'M4 7l13-4 1 4 M3 7h18v13H3z M21 11h-6v5h6 M17 13.5h.1',
+    pnl: 'M3 17l6-6 4 3 8-9 M15 5h6v6',
+    list: 'M4 6h2 M9 6h11 M4 12h2 M9 12h11 M4 18h2 M9 18h11',
+    search: 'M16.5 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0 M15 15l5.5 5.5',
+    star: 'm12 3 2.7 5.6 6.2.9-4.5 4.4 1 6.2-5.4-3-5.4 3 1-6.2-4.5-4.4 6.2-.9z',
+    chip: 'M6 6h12v12H6z M9 9h6v6H9z M9 3v3 M15 3v3 M9 18v3 M15 18v3 M3 9h3 M3 15h3 M18 9h3 M18 15h3',
+    candles: 'M4 7h4v8H4z M6 3v4 M6 15v4 M11 10h4v8h-4z M13 6v4 M13 18v3 M18 5h3v6h-3z M19.5 2v3 M19.5 11v4',
+    news: 'M4 4h14v15a2 2 0 0 0 4 0V8h-4 M4 4v15a2 2 0 0 0 2 2h14 M7 8h8 M7 12h3v3H7z M12 12h3 M12 15h3',
+    arrows: 'M3 7h16 M15 3l4 4-4 4 M21 17H5 M9 13l-4 4 4 4',
+    info: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 11v6 M12 7h.01',
+    briefcase: 'M3 7h18v13H3z M8 7V4h8v3 M3 11q9 5 18 0 M10 12v3h4v-3',
+    download: 'M12 3v12 M7 10l5 5 5-5 M4 16v4h16v-4',
+    x: 'M5 5l14 14 M19 5 5 19',
+    spark: 'm12 3 2.1 6.9L21 12l-6.9 2.1L12 21l-2.1-6.9L3 12l6.9-2.1z M20 2v4 M18 4h4'
+  };
+  const masks = {};
+  function paintIcons(root = document) {
+    for (const el of root.querySelectorAll('i[data-icon]:not([data-ready])')) {
+      const key = el.dataset.icon;
+      if (!icons[key]) continue;
+      if (!masks[key]) {
+        const c = document.createElement('canvas');
+        c.width = c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.scale(64 / 24, 64 / 24);
+        ctx.lineWidth = 1.7;
+        ctx.lineCap = ctx.lineJoin = 'round';
+        ctx.stroke(new Path2D(icons[key]));
+        masks[key] = `url(${c.toDataURL()}) center / contain no-repeat`;
+      }
+      el.style.mask = masks[key];
+      el.style.backgroundColor = 'currentColor';
+      el.setAttribute('aria-hidden', 'true');
+      el.dataset.ready = '1';
+    }
+  }
+  function surface(c) {
+    const w = c.clientWidth,
+      h = c.clientHeight;
+    if (!w || !h) return null;
+    const dpr = window.devicePixelRatio || 1;
+    if (c.width !== Math.round(w * dpr)) c.width = Math.round(w * dpr);
+    if (c.height !== Math.round(h * dpr)) c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = '10px Inter,"Segoe UI","Malgun Gothic",sans-serif';
+    ctx.lineJoin = 'round';
+    return {
+      ctx,
+      w,
+      h
+    };
+  }
+  function line(ctx, x1, y1, x2, y2, color, width = 1) {
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  function path(ctx, points, color, width = 1.2) {
+    if (!points.length) return;
+    ctx.beginPath();
+    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+  function spark(canvas, values) {
+    const s = surface(canvas);
+    if (!s) return;
+    const {
+        ctx,
+        w,
+        h
+      } = s,
+      lo = Math.min(...values),
+      hi = Math.max(...values);
+    const pts = values.map((v, i) => [2 + i * (w - 5) / (values.length - 1 || 1), h - 8 - (v - lo) / (hi - lo || 1) * (h - 17)]);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], h);
+    pts.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.lineTo(w - 3, h);
+    ctx.closePath();
+    const shade = ctx.createLinearGradient(0, 0, 0, h);
+    shade.addColorStop(0, '#80d3b738');
+    shade.addColorStop(1, '#80d3b700');
+    ctx.fillStyle = shade;
+    ctx.fill();
+    path(ctx, pts, '#8bdac0', 1.7);
+    const end = pts.at(-1);
+    ctx.fillStyle = '#a7e9d2';
+    ctx.beginPath();
+    ctx.arc(...end, 2, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const tickLabels = '#697b82',
+    grid = '#e7ecee',
+    red = '#cf585d',
+    blue = '#4d7fb8';
+  const shortDate = d => d.slice(5).replace('-', '.');
+  function startDate(date, months) {
+    const d = new Date(date),
+      day = d.getUTCDate();
+    d.setUTCDate(1);
+    d.setUTCMonth(d.getUTCMonth() - months);
+    const end = new Date(d);
+    end.setUTCMonth(end.getUTCMonth() + 1);
+    end.setUTCDate(0);
+    d.setUTCDate(Math.min(day, end.getUTCDate()));
+    return d.toISOString().slice(0, 10);
+  }
+  function candles(canvas, tooltip) {
+    let stock,
+      months = 3,
+      hover = null,
+      layout = null;
+    function draw() {
+      const s = surface(canvas);
+      if (!s || !stock) return;
+      const {
+          ctx,
+          w,
+          h
+        } = s,
+        bars = stock.bars,
+        cutoff = startDate(bars.at(-1).date, months);
+      const first = bars.findIndex(b => b.date >= cutoff),
+        data = bars.slice(first),
+        n = data.length;
+      const left = 5,
+        right = w - (w > 450 ? 60 : 53),
+        top = 10,
+        priceBottom = h * .68,
+        volTop = priceBottom + 22,
+        volBottom = h - 23;
+      const slot = (right - left) / n,
+        x = i => left + (i + .5) * slot;
+      const ma = (i, k) => {
+        if (i + 1 < k) return null;
+        let v = 0;
+        for (let j = i + 1 - k; j <= i; j++) v += bars[j].close;
+        return v / k;
+      };
+      const avgs = [5, 20].map(k => data.map((_, i) => ma(first + i, k)));
+      const low = Math.min(...data.map(b => b.low), ...avgs.flat().filter(v => v !== null));
+      const high = Math.max(...data.map(b => b.high), ...avgs.flat().filter(v => v !== null));
+      const pad = Math.max(2, (high - low) * .07),
+        lo = low - pad,
+        hi = high + pad,
+        y = p => top + (hi - p) / (hi - lo) * (priceBottom - top);
+      const maxVol = Math.max(...data.map(b => b.volume));
+      ctx.fillStyle = tickLabels;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const rough = (hi - lo) / 4,
+        pow = 10 ** Math.floor(Math.log10(rough));
+      const step = ([1, 2, 2.5, 5, 10].find(v => v >= rough / pow) || 10) * pow;
+      for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) {
+        const py = y(p);
+        line(ctx, left, py, right, py, grid);
+        ctx.fillText(fmt(p), right + 6, py);
+      }
+      const labels = w < 430 ? 4 : 6;
+      for (let j = 0; j < labels; j++) {
+        const i = Math.round(j * (n - 1) / (labels - 1)),
+          px = x(i);
+        if (j > 0 && j < labels - 1) {
+          ctx.setLineDash([2, 4]);
+          line(ctx, px, top, px, volBottom, '#edf0f1');
+          ctx.setLineDash([]);
+        }
+        ctx.textAlign = j === 0 ? 'left' : j === labels - 1 ? 'right' : 'center';
+        ctx.fillStyle = tickLabels;
+        ctx.fillText(months >= 12 ? data[i].date.slice(2, 7).replace('-', '.') : shortDate(data[i].date), px, h - 9);
+      }
+      ctx.textAlign = 'left';
+      ctx.fillStyle = tickLabels;
+      ctx.fillText('거래량(주)', left, priceBottom + 12);
+      ctx.fillText(maxVol >= 10000 ? `${Math.round(maxVol / 10000)}만` : fmt(maxVol), right + 6, volTop + 2);
+      line(ctx, left, volBottom + .5, right, volBottom + .5, grid);
+      const body = Math.max(.65, Math.min(14, slot * .65));
+      data.forEach((b, i) => {
+        const px = x(i),
+          py = y(b.open),
+          cy = y(b.close),
+          color = b.close > b.open ? red : b.close < b.open ? blue : '#869397';
+        line(ctx, px, y(b.high), px, y(b.low), color, Math.min(1, body));
+        ctx.fillStyle = color;
+        ctx.fillRect(px - body / 2, Math.min(cy, py), body, Math.max(1, Math.abs(cy - py)));
+        const volH = b.volume / maxVol * (volBottom - volTop);
+        ctx.globalAlpha = .64;
+        ctx.fillRect(px - body / 2, volBottom - volH, body, volH);
+        ctx.globalAlpha = 1;
+      });
+      avgs.forEach((series, idx) => path(ctx, series.flatMap((v, i) => v === null ? [] : [[x(i), y(v)]]), idx ? '#9280b3' : '#bf974c', 1.15));
+      const last = data.at(-1),
+        cy = y(last.close),
+        tagColor = last.close >= last.prev ? '#ae4b50' : '#426da2';
+      ctx.setLineDash([3, 4]);
+      line(ctx, left, cy, right, cy, tagColor, .7);
+      ctx.setLineDash([]);
+      ctx.fillStyle = tagColor;
+      ctx.beginPath();
+      ctx.roundRect(right + 1, cy - 8, w - right - 2, 16, 3);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.fillText(fmt(last.close), right + (w - right) / 2, cy + .5);
+      layout = {
+        first,
+        n,
+        slot,
+        left,
+        right
+      };
+      if (hover !== null) {
+        hover = Math.max(0, Math.min(n - 1, hover));
+        const b = data[hover],
+          px = x(hover);
+        ctx.setLineDash([3, 3]);
+        line(ctx, px, top, px, volBottom, '#5c7775');
+        ctx.setLineDash([]);
+        tooltip.innerHTML = `<b>${b.date.replaceAll('-', '.')}</b><br>시 ${fmt(b.open)}　고 ${fmt(b.high)}<br>저 ${fmt(b.low)}　종 ${fmt(b.close)}<br>거래량 ${fmt(b.volume)}주`;
+        tooltip.hidden = false;
+        tooltip.style.top = '8px';
+        tooltip.style.left = `${px > w * .52 ? 8 : Math.max(6, w - tooltip.offsetWidth - 8)}px`;
+      } else tooltip.hidden = true;
+    }
+    canvas.addEventListener('pointermove', e => {
+      if (!layout) return;
+      const pos = e.clientX - canvas.getBoundingClientRect().left;
+      hover = Math.floor((pos - layout.left) / layout.slot);
+      draw();
+    });
+    canvas.addEventListener('pointerleave', () => {
+      hover = null;
+      draw();
+    });
+    canvas.addEventListener('blur', () => {
+      hover = null;
+      draw();
+    });
+    canvas.addEventListener('keydown', e => {
+      if (!layout) return;
+      if (e.key === 'Escape') {
+        hover = null;
+        draw();
+        return;
+      }
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      hover = (hover ?? layout.n - 1) + (e.key === 'ArrowLeft' ? -1 : 1);
+      draw();
+      canvas.setAttribute('aria-label', tooltip.innerText);
+    });
+    return {
+      draw,
+      set(newStock, range) {
+        stock = newStock;
+        months = range;
+        hover = null;
+        canvas.setAttribute('aria-label', `${stock.name} 최근 ${range}개월 일봉과 거래량. 마지막 종가 ${fmt(stock.bars.at(-1).close)}원. 좌우 방향키로 탐색.`);
+        draw();
+      }
+    };
+  }
+  function equity(canvas, values) {
+    const s = surface(canvas);
+    if (!s) return;
+    const {
+        ctx,
+        w,
+        h
+      } = s,
+      left = 70,
+      right = w - 20,
+      top = 14,
+      bottom = h - 25,
+      lo = Math.min(...values),
+      hi = Math.max(...values),
+      pad = Math.max(100, (hi - lo) * .14);
+    const y = v => bottom - (v - lo + pad) / (hi - lo + 2 * pad) * (bottom - top);
+    ctx.fillStyle = tickLabels;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let j = 0; j < 4; j++) {
+      const p = lo - pad + (hi - lo + 2 * pad) * j / 3;
+      line(ctx, left, y(p), right, y(p), grid);
+      ctx.fillText(fmt(p), left - 5, y(p));
+    }
+    const pts = values.map((v, i) => [left + i * (right - left) / (values.length - 1 || 1), y(v)]);
+    path(ctx, pts, '#197d70', 2);
+    const end = pts.at(-1);
+    ctx.fillStyle = '#197d70';
+    ctx.beginPath();
+    ctx.arc(...end, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = tickLabels;
+    ctx.textAlign = 'left';
+    ctx.fillText('시작', left, h - 9);
+    if (values.length > 1) {
+      ctx.textAlign = 'right';
+      ctx.fillText(`${values.length - 1}턴 종료`, right, h - 9);
+    }
+  }
+  globalThis.TurnCharts = {
+    paintIcons,
+    spark,
+    candles,
+    equity
+  };
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const M = TurnMarket,
+    S = TurnSession,
+    C = TurnCharts;
+  const $ = id => document.getElementById(id),
+    all = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[c]);
+  const icon = name => `<i data-icon="${name}" aria-hidden="true"></i>`;
+  const money = n => Math.round(n).toLocaleString('ko-KR'),
+    won = n => `${money(n)}원`;
+  const signed = n => {
+    const amount = Math.round(n);
+    return `${amount > 0 ? '+' : amount < 0 ? '−' : ''}${money(Math.abs(amount))}`;
+  };
+  const percent = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(2)}%`;
+  const tone = n => n > 0 ? 'up' : n < 0 ? 'down' : 'flat';
+  const groupName = id => id === 'S' ? '비교종목' : `${id}그룹`;
+  const dateLabel = d => d.replaceAll('-', '.');
+  const dayText = d => new Intl.DateTimeFormat('ko-KR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long',
+    timeZone: 'UTC'
+  }).format(new Date(d));
+  const capText = n => n >= 1e12 ? `${(n / 1e12).toLocaleString('ko-KR', {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 2
+  })}조 원` : `${money(n / 1e8)}억 원`;
+  const idNew = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), n => n.toString(16).padStart(2, '0')).join('');
+  const detail = (key, value, rule = false) => `<div class="detail-row${rule ? ' rule' : ''}"><dt>${key}</dt><dd>${value}</dd></div>`;
+  const empty = (symbol, msg) => `<div class="empty-state">${icon(symbol)}<span>${msg}</span></div>`;
+  const keyPrefix = 'turnlab.v1.';
+  const memory = new Map();
+  let storageOK = true,
+    storageWarning = '';
+  function read(key, fallback = null) {
+    let raw = memory.get(key);
+    if (storageOK) try {
+      raw = localStorage.getItem(keyPrefix + key);
+      if (raw !== null) memory.set(key, raw);
+    } catch {
+      storageOK = false;
+    }
+    if (raw == null) return fallback;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      storageWarning = '저장된 기록을 읽지 못했습니다. 이 세션의 기록은 중간에 파일로 내려받을 수 있습니다.';
+      return fallback;
+    }
+  }
+  function write(key, value) {
+    const raw = JSON.stringify(value);
+    memory.set(key, raw);
+    if (storageOK) try {
+      localStorage.setItem(keyPrefix + key, raw);
+    } catch {
+      storageOK = false;
+    }
+    if (!storageOK) {
+      storageWarning = '브라우저 저장 공간을 사용할 수 없습니다. 창을 닫기 전에 투자 기록을 내려받으세요.';
+      showStorage();
+    }
+  }
+  function showStorage() {
+    $('storage-message').hidden = !storageWarning;
+    $('storage-message').textContent = storageWarning;
+    $('save-status').textContent = storageOK ? '이 브라우저에 저장' : '현재 창에 임시 보관';
+  }
+  function register(s) {
+    write(`s.${s.id}`, s);
+    const list = read('registry', []);
+    list.push({
+      id: s.id,
+      participant: s.participant,
+      mode: s.mode,
+      created: s.createdAt
+    });
+    write('registry', list);
+    write('active', s.id);
+  }
+  function allocate(participant) {
+    const key = `arm.${participant.toUpperCase()}`,
+      prior = read(key);
+    if (prior === 'assistant' || prior === 'control') return prior;
+    const arm = crypto.getRandomValues(new Uint32Array(1))[0] < 0x80000000 ? 'assistant' : 'control';
+    write(key, arm);
+    return arm;
+  }
+  let session = read(`s.${read('active')}`);
+  if (!session || session.schema !== S.SCHEMA || session.marketModel !== M.MODEL) {
+    session = S.create({
+      id: idNew()
+    });
+    register(session);
+  }
+  let market,
+    view = 'trade',
+    recordTab = 'orders',
+    side = 'buy',
+    range = 3,
+    onlyFavorites = false;
+  let selected = '',
+    favorites = [],
+    adviceMessage = null,
+    adviceKey = '',
+    exposurePending = '',
+    toastTimer = 0,
+    advancing = false;
+  const chart = C.candles($('price-chart'), $('chart-tooltip'));
+  function alignMarket() {
+    if (!market || market.seed !== session.seed || market.steps > session.steps) market = M.create(session.seed);
+    while (market.steps < session.steps) M.advance(market);
+  }
+  function readUI() {
+    const p = read(`u.${session.id}`, {});
+    selected = market.byCode[p.selected] ? p.selected : market.stocks[0].code;
+    favorites = Array.isArray(p.favorites) ? p.favorites : [];
+    range = [1, 3, 6, 12, 24].includes(p.range) ? p.range : 3;
+  }
+  function saveUI() {
+    write(`u.${session.id}`, {
+      selected,
+      favorites,
+      range
+    });
+  }
+  alignMarket();
+  readUI();
+  function refreshSession() {
+    const active = read('active'),
+      latest = read(`s.${active}`);
+    if (!latest || latest.schema !== S.SCHEMA) return;
+    const switched = latest.id !== session.id;
+    if (switched || latest.revision !== session.revision) {
+      session = latest;
+      alignMarket();
+      if (switched) {
+        readUI();
+        resetFilters();
+        closeDialog();
+      }
+    }
+  }
+  const locked = fn => storageOK && navigator.locks ? navigator.locks.request(keyPrefix + 'write', fn) : Promise.resolve().then(fn);
+  let queue = Promise.resolve();
+  function commit(action, {
+    paint = true
+  } = {}) {
+    const expected = session.id,
+      step = session.steps;
+    const run = () => locked(() => {
+      refreshSession();
+      if (expected !== session.id || step !== session.steps) {
+        render();
+        return false;
+      }
+      const changed = action();
+      if (changed === false) return false;
+      session.revision++;
+      write(`s.${session.id}`, session);
+      if (paint) render();
+      return true;
+    });
+    const work = queue.then(run);
+    queue = work.catch(() => {});
+    return work;
+  }
+  function log(type, data) {
+    if (!S.done(session)) commit(() => {
+      S.event(session, market, type, data);
+    }, {
+      paint: false
+    }).catch(e => notify(e.message));
+  }
+  function notify(message) {
+    clearTimeout(toastTimer);
+    $('toast').textContent = message;
+    $('toast').hidden = false;
+    toastTimer = setTimeout(() => {
+      $('toast').hidden = true;
+    }, 2500);
+  }
+  function resetFilters() {
+    onlyFavorites = false;
+    side = 'buy';
+    $('stock-search').value = '';
+    $('group-filter').value = '';
+    $('quantity').value = '1';
+    adviceKey = '';
+    adviceMessage = null;
+  }
+  function summary() {
+    const acct = S.account(session, market),
+      idx = market.index.at(-1),
+      prior = market.index.at(-2),
+      diff = idx - prior;
+    $('market-date').textContent = dayText(market.dates.at(-1));
+    $('session-badge').textContent = S.done(session) ? '세션 종료' : session.mode === 'practice' ? '연습 세션' : '실험 세션';
+    $('turn-current').textContent = String(S.turn(session)).padStart(2, '0');
+    $('turn-limit').textContent = ` / ${session.limit}`;
+    $('next').innerHTML = S.done(session) ? `결과 보기${icon('arrow-right')}` : `다음 턴${icon('arrow-right')}`;
+    $('next').title = S.done(session) ? '최종 계좌 결과 열기' : '현재 턴의 주문을 마치고 다음 거래일 공개';
+    $('index-value').textContent = idx.toLocaleString('ko-KR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    $('index-delta').innerHTML = `<span class="index-badge">${diff > 0 ? '▲' : diff < 0 ? '▼' : '―'} ${Math.abs(diff / prior * 100).toFixed(2)}%</span> 전일 대비`;
+    const up = market.stocks.filter(s => s.bars.at(-1).close > s.bars.at(-1).prev).length,
+      down = market.stocks.filter(s => s.bars.at(-1).close < s.bars.at(-1).prev).length,
+      even = market.stocks.length - up - down;
+    $('breadth-main').innerHTML = `<span>상승<b class="up">${up}</b></span><span class="even">보합<b>${even}</b></span><span>하락<b class="down">${down}</b></span>`;
+    $('breadth-bar').innerHTML = [up, even, down].map(n => `<span style="flex:${n};${n ? '' : 'display:none'}"></span>`).join('');
+    $('equity').innerHTML = `${money(acct.equity)}<small>원</small>`;
+    $('cash-summary').textContent = `가용 현금 ${won(acct.cash)}`;
+    $('profit').innerHTML = `<span class="${acct.profit ? tone(acct.profit) : ''}">${signed(acct.profit)}<small>원</small></span>`;
+    $('profit-rate').innerHTML = `수익률 <b class="${tone(acct.profit)}">${percent(acct.profit / session.initialCash * 100)}</b>`;
+    C.spark($('index-spark'), market.index.slice(-30));
+  }
+  function stocks() {
+    const group = $('group-filter').value,
+      search = $('stock-search').value.trim().toLowerCase();
+    const visible = market.stocks.filter(s => (!group || s.group.id === group) && (!onlyFavorites || favorites.includes(s.code)) && `${s.name} ${s.code}`.toLowerCase().includes(search));
+    $('stock-count').textContent = String(visible.length);
+    $('stock-footer').textContent = `전체 50개 중 ${visible.length}개 표시`;
+    $('all-stocks').classList.toggle('active', !onlyFavorites);
+    $('favorites').classList.toggle('active', onlyFavorites);
+    $('all-stocks').setAttribute('aria-pressed', String(!onlyFavorites));
+    $('favorites').setAttribute('aria-pressed', String(onlyFavorites));
+    $('stock-list').innerHTML = visible.length ? visible.map(s => {
+      const b = s.bars.at(-1),
+        p = M.pct(b);
+      return `<button class="stock-row${s.code === selected ? ' selected' : ''}" data-stock="${s.code}" aria-pressed="${s.code === selected}"><span class="stock-names"><b>${esc(s.name)}</b><small>${s.code} · ${groupName(s.group.id)}</small></span><span class="stock-quotes"><b>${money(b.close)}</b><small class="${tone(p)}">${percent(p)}</small></span></button>`;
+    }).join('') : `<p class="stock-empty">${onlyFavorites && !favorites.length ? '종목 이름 옆 별표를 누르면<br>관심종목에 추가됩니다.' : '조건에 맞는 종목이 없습니다.'}</p>`;
+  }
+  function quote() {
+    const s = market.byCode[selected],
+      b = s.bars.at(-1),
+      p = M.pct(b),
+      f = M.fundamentals(s);
+    $('quote-name').textContent = s.name;
+    $('quote-group').textContent = groupName(s.group.id);
+    $('quote-meta').textContent = `${s.code}  ·  ${s.sector}`;
+    $('quote-price').textContent = money(b.close);
+    $('quote-change').className = tone(p);
+    $('quote-change').textContent = `${p > 0 ? '▲' : p < 0 ? '▼' : '―'} ${money(Math.abs(b.close - b.prev))} (${percent(p)})`;
+    const fav = favorites.includes(selected),
+      btn = $('favorite-toggle');
+    btn.classList.toggle('favorited', fav);
+    btn.setAttribute('aria-pressed', String(fav));
+    btn.setAttribute('aria-label', fav ? '관심종목 해제' : '관심종목 추가');
+    btn.title = btn.getAttribute('aria-label');
+    all('[data-range]').forEach(el => {
+      const active = +el.dataset.range === range;
+      el.classList.toggle('active', active);
+      el.setAttribute('aria-pressed', String(active));
+    });
+    chart.set(s, range);
+    $('info-code').textContent = s.code;
+    $('stock-info').innerHTML = [detail('52주 최고가', won(f.high52)), detail('52주 최저가', won(f.low52)), detail('시가', won(b.open), true), detail('고가 / 저가', `${money(b.high)} / ${won(b.low)}`), detail('거래량', `${money(b.volume)}주`), detail('시가총액', capText(f.cap), true), detail('PER / PBR', `${f.per.toFixed(2)}배 / ${f.pbr.toFixed(2)}배`), detail('EPS', won(s.eps)), detail('외인소진율', `${s.foreign.toFixed(2)}%`), detail('주당 배당금', won(s.dividend))].join('');
+    $('news-list').innerHTML = s.bars.slice(-3).reverse().map((bar, i) => {
+      const a = M.story(s, bar);
+      return `<button class="news-row" data-story="${a.date}">${newsTag(a.sign)}<span><span class="news-title">${esc(a.title)}</span><small class="news-time">${dateLabel(a.date)}${i === 0 ? ' · 이번 거래일' : ''}</small></span><i class="news-arrow" data-icon="chevron-right"></i></button>`;
+    }).join('');
+  }
+  const newsTag = sign => `<span class="news-tag ${sign > 0 ? 'news-good' : 'news-bad'}">${sign > 0 ? '호재' : '악재'}</span>`;
+  const quantity = () => {
+    const val = $('quantity').value.trim();
+    return /^\d+$/.test(val) && Number.isSafeInteger(Number(val)) ? Number(val) : NaN;
+  };
+  const maxQty = () => side === 'buy' ? Math.floor(session.cash / market.byCode[selected].bars.at(-1).close) : session.positions[selected]?.qty || 0;
+  function order() {
+    const b = market.byCode[selected].bars.at(-1),
+      qty = quantity(),
+      limit = maxQty(),
+      buy = side === 'buy',
+      label = buy ? '매수' : '매도';
+    $('buy-tab').classList.toggle('active', buy);
+    $('sell-tab').classList.toggle('active', !buy);
+    $('buy-tab').setAttribute('aria-pressed', String(buy));
+    $('sell-tab').setAttribute('aria-pressed', String(!buy));
+    $('order-price').textContent = won(b.close);
+    $('available-label').textContent = buy ? '주문 가능 금액' : '매도 가능 수량';
+    $('available').textContent = buy ? won(session.cash) : `${money(limit)}주`;
+    $('order-total').textContent = Number.isSafeInteger(qty * b.close) && qty >= 0 ? won(qty * b.close) : '—';
+    let error = '';
+    if (!S.done(session)) {
+      if (!Number.isSafeInteger(qty) || qty <= 0) error = '1주 이상의 정수를 입력하세요.';else if (qty > limit) error = buy ? '주문 가능 금액을 초과했습니다.' : limit ? '보유 수량을 초과했습니다.' : '선택한 종목의 보유 수량이 없습니다.';
+    }
+    $('order-error').hidden = !error;
+    $('order-error').textContent = error;
+    $('quantity').setAttribute('aria-invalid', String(!!error));
+    $('order-submit').disabled = S.done(session) || !!error;
+    $('order-submit').textContent = S.done(session) ? '거래 종료' : `${label} 주문`;
+    $('order-submit').classList.toggle('sell', !buy);
+  }
+  function advicePanel() {
+    const show = S.assisted(session) && view === 'trade';
+    $('advice-panel').hidden = !show;
+    if (!show) {
+      adviceKey = '';
+      adviceMessage = null;
+      return;
+    }
+    const key = `${session.id}:${session.steps}:${selected}`;
+    if (adviceKey !== key) {
+      adviceKey = key;
+      adviceMessage = S.advice(session, market.byCode[selected]);
+      $('advice-text').textContent = adviceMessage.text;
+    }
+    requestAnimationFrame(recordVisibleAdvice);
+  }
+  function adviceVisible() {
+    const el = $('advice-panel');
+    if (el.hidden || view !== 'trade' || document.hidden || $('dialog').open) return false;
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * .5;
+  }
+  function recordVisibleAdvice() {
+    if (!adviceMessage || session.seenAdvice[selected] || exposurePending === adviceKey || !adviceVisible()) return;
+    const key = adviceKey,
+      code = selected,
+      msg = adviceMessage;
+    exposurePending = key;
+    commit(() => adviceKey === key && adviceVisible() && S.recordAdvice(session, market, code, msg), {
+      paint: false
+    }).catch(e => notify(e.message)).finally(() => {
+      if (exposurePending === key) exposurePending = '';
+    });
+  }
+  function table(headers, rows) {
+    return `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  function holdings() {
+    const positions = Object.entries(session.positions);
+    $('held-count').textContent = String(positions.length);
+    if (!positions.length) return empty('briefcase', '아직 보유한 종목이 없습니다. 매수 주문이 체결되면 이곳에 표시됩니다.');
+    return table(['종목명', '보유 수량', '평균 매입가', '현재가', '평가금액', '평가손익', '수익률'], positions.map(([code, pos]) => {
+      const s = market.byCode[code],
+        p = s.bars.at(-1).close,
+        v = p * pos.qty,
+        d = v - pos.cost;
+      return [`<button class="table-stock" data-holding="${code}">${esc(s.name)}<small>${code}</small></button>`, `${money(pos.qty)}주`, won(pos.cost / pos.qty), won(p), won(v), `<span class="${tone(d)}">${signed(d)}원</span>`, `<span class="${tone(d)}">${percent(d / pos.cost * 100)}</span>`];
+    }));
+  }
+  function records() {
+    const a = S.account(session, market);
+    $('account-detail').innerHTML = [detail('가용 현금', won(a.cash)), detail('보유 주식 평가액', won(a.value)), detail('실현손익', `<span class="${tone(a.realized)}">${signed(a.realized)}원</span>`, true), detail('미실현 평가손익', `<span class="${tone(a.unrealized)}">${signed(a.unrealized)}원</span>`), detail('초기 자산', won(session.initialCash), true)].join('');
+    $('record-holdings').innerHTML = holdings();
+    C.equity($('equity-chart'), [session.initialCash, ...session.turns.map(t => t.equity_after_move)]);
+    all('[data-record]').forEach(el => el.classList.toggle('active', el.dataset.record === recordTab));
+    if (recordTab === 'orders') $('record-table').innerHTML = session.orders.length ? table(['거래일', '턴', '종목명', '구분', '수량', '체결가', '체결 금액', '실현손익'], [...session.orders].reverse().map(o => [dateLabel(o.date), o.turn, esc(o.name), o.side === 'buy' ? '매수' : '매도', `${money(o.qty)}주`, won(o.price), won(o.amount), o.side === 'sell' ? `${signed(o.realized_pnl)}원` : '—'])) : empty('journal', '아직 체결된 주문이 없습니다.');else $('record-table').innerHTML = session.turns.length ? table(['턴', '공개 거래일', '체결 건수', '평가자산', '턴 손익'], [...session.turns].reverse().map(t => [t.turn, dateLabel(t.next_date), `${t.order_count}건`, won(t.equity_after_move), `<span class="${tone(t.pnl_after_move)}">${signed(t.pnl_after_move)}원</span>`])) : empty('activity', '첫 턴을 마치면 평가자산 변화를 확인할 수 있습니다.');
+  }
+  function render() {
+    $('trade-view').hidden = view !== 'trade';
+    $('records-view').hidden = view !== 'records';
+    $('page-title').textContent = view === 'trade' ? '모의투자 터미널' : '투자 기록';
+    all('[data-view]').forEach(el => {
+      const on = el.dataset.view === view;
+      el.classList.toggle('nav-current', on);
+      if (on) el.setAttribute('aria-current', 'page');else el.removeAttribute('aria-current');
+    });
+    summary();
+    if (view === 'trade') {
+      stocks();
+      quote();
+      order();
+      $('held-table').innerHTML = holdings();
+    } else records();
+    advicePanel();
+    showStorage();
+    C.paintIcons();
+  }
+  function switchView(target) {
+    view = target;
+    render();
+    window.scrollTo({
+      top: 0,
+      behavior: 'instant'
+    });
+  }
+  function selectStock(code) {
+    if (!market.byCode[code]) return;
+    selected = code;
+    $('quantity').value = '1';
+    saveUI();
+    log('stock_view', {
+      code,
+      news_date: market.dates.at(-1)
+    });
+    render();
+  }
+  function openDialog(title, html) {
+    $('dialog-title').textContent = title;
+    $('dialog-body').innerHTML = html;
+    C.paintIcons($('dialog'));
+    if (!$('dialog').open) $('dialog').showModal();
+    $('dialog').scrollTop = 0;
+  }
+  function closeDialog() {
+    if ($('dialog').open) $('dialog').close();
+  }
+  $('dialog-close').onclick = closeDialog;
+  $('dialog').addEventListener('click', e => {
+    if (e.target === $('dialog')) {
+      const r = $('dialog').getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog();
+    }
+  });
+  $('dialog').addEventListener('close', () => requestAnimationFrame(recordVisibleAdvice));
+  function newsArticle(date) {
+    const s = market.byCode[selected],
+      bar = s.bars.find(b => b.date === date);
+    if (!bar) return;
+    const a = M.story(s, bar);
+    log('news_open', {
+      code: selected,
+      news_date: date,
+      news_sign: a.sign
+    });
+    openDialog('종목 뉴스', `<article class="dialog-story">${newsTag(a.sign)}<time>${dateLabel(a.date)} · 가상 기업 공시</time><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p></article><div class="dialog-actions"><button class="secondary" id="news-back">뉴스 목록</button></div>`);
+    $('news-back').onclick = () => newsArchive();
+  }
+  function newsArchive() {
+    const s = market.byCode[selected];
+    log('news_list', {
+      code: selected
+    });
+    openDialog(`${s.name} 뉴스`, `<label class="field">뉴스 구분<select id="news-filter"><option value="0">전체 뉴스</option><option value="1">호재</option><option value="-1">악재</option></select></label><div id="archive-stories"></div><div class="dialog-actions"><button class="secondary" id="more-news">이전 뉴스 더 보기</button></div>`);
+    let count = 12;
+    function update() {
+      const sign = +$('news-filter').value,
+        list = [...s.bars].reverse().filter(b => !sign || b.news.sign === sign);
+      $('archive-stories').innerHTML = list.slice(0, count).map(b => {
+        const a = M.story(s, b);
+        return `<details class="dialog-story" data-archive-date="${b.date}"><summary>${newsTag(a.sign)}<time>${dateLabel(b.date)}</time><h3>${esc(a.title)}</h3></summary><p>${esc(a.body)}</p></details>`;
+      }).join('');
+      $('more-news').hidden = count >= list.length;
+      all('[data-archive-date]', $('archive-stories')).forEach(node => node.ontoggle = () => {
+        if (node.open) log('news_open', {
+          code: s.code,
+          news_date: node.dataset.archiveDate
+        });
+      });
+    }
+    $('news-filter').onchange = () => {
+      count = 12;
+      update();
+    };
+    $('more-news').onclick = () => {
+      count += 12;
+      update();
+    };
+    update();
+  }
+  function help() {
+    openDialog('거래 터미널 이용 안내', `<ol class="help-steps"><li>종목을 선택해 일봉, 거래량, 공시 뉴스와 재무 정보를 확인하세요. 차트에 포인터를 올리면 해당 일자의 시가·고가·저가·종가가 표시됩니다.</li><li>매수 또는 매도를 고르고 수량을 입력하세요. 주문은 현재 종가에 즉시 체결됩니다. 한 턴에 여러 번 주문하거나 현금을 보유할 수 있습니다.</li><li><b>다음 턴</b>을 누르면 한 거래일이 진행됩니다. 마지막 턴의 가격 변동까지 반영한 뒤 세션이 끝납니다.</li></ol><h3>시장과 계좌</h3><p>50개 가상 종목과 과거 2년의 일봉을 사용합니다. 빨강은 상승, 파랑은 하락입니다. 봉의 색은 시가와 종가를, 등락률은 전일 종가와 현재 종가를 비교합니다. MA 5와 MA 20은 각각 최근 5일과 20일 종가의 단순 이동평균입니다.</p><h3>저장과 재개</h3><p>같은 브라우저에서 이 파일을 다시 열면 세션이 이어집니다. 투자 기록에서 주문과 턴별 결과를 파일로 보관할 수 있습니다.</p>`);
+  }
+  function setup() {
+    const registry = read('registry', []).filter(r => r.id !== session.id).reverse();
+    openDialog('세션 설정', `<p>새 세션은 현금 ${won(S.INITIAL_CASH)}으로 시작합니다. 현재 세션의 기록은 이 브라우저에 보관됩니다.</p><form id="setup-form"><label class="field">세션 유형<select id="setup-mode"><option value="practice">연습 세션</option><option value="research">연구 세션 · 무작위 조건 배정</option></select></label><label class="field" id="pid-field" hidden>익명 참가자 코드<input id="pid" maxlength="32" placeholder="P001" autocomplete="off"></label><label class="field">시장 시드<input id="seed" maxlength="48" required value="${esc(session.seed)}"></label><label class="field">거래할 턴 수<input id="limit" type="number" min="3" max="120" step="1" value="${session.limit}" required></label><p id="setup-note" class="dialog-note"></p><p id="setup-error" class="form-error" role="alert" hidden></p><div class="dialog-actions"><button class="primary" type="submit">새 세션 시작</button><button class="secondary" type="button" id="current-export">현재 기록 내보내기</button></div></form>${registry.length ? `<details class="archive"><summary>보관된 세션 ${registry.length}개</summary><select class="archive-select" id="past-session" aria-label="보관된 세션">${registry.map(r => `<option value="${esc(r.id)}">${esc(r.participant)} · ${esc(r.created.slice(0, 10))} · ${esc(r.id.slice(-5))}</option>`).join('')}</select><div class="dialog-actions"><button class="secondary" id="past-export">선택한 기록 내보내기</button></div></details>` : ''}`);
+    function note() {
+      const research = $('setup-mode').value === 'research';
+      $('pid-field').hidden = !research;
+      $('pid').required = research;
+      const base = Math.max(1, Math.floor((+$('limit').value || 30) / 3));
+      $('setup-note').textContent = research ? `처음 ${base}턴은 공통 기준 구간입니다. 이후 구간의 실험 조건은 참가자별로 무작위 배정됩니다. 동일한 시장 시드는 같은 가격과 뉴스를 재현합니다.` : '연습 세션에서는 직전 턴에 손실이 발생하면 주문창에 의사결정 도우미가 표시됩니다.';
+    }
+    $('setup-mode').onchange = note;
+    $('limit').oninput = note;
+    note();
+    $('current-export').onclick = () => exportDialog(session, market);
+    if ($('past-export')) $('past-export').onclick = () => {
+      const old = read(`s.${$('past-session').value}`);
+      if (!old) return notify('이 기록을 읽을 수 없습니다.');
+      const m = M.create(old.seed);
+      while (m.steps < old.steps) M.advance(m);
+      exportDialog(old, m);
+    };
+    $('setup-form').onsubmit = async e => {
+      e.preventDefault();
+      const mode = $('setup-mode').value,
+        participant = mode === 'practice' ? 'PRACTICE' : $('pid').value.trim().toUpperCase(),
+        seed = $('seed').value.trim(),
+        limit = Number($('limit').value),
+        err = $('setup-error');
+      if (!seed || !/^[-A-Z0-9_]{1,32}$/.test(participant) || !Number.isInteger(limit) || limit < 3 || limit > 120) {
+        err.hidden = false;
+        err.textContent = '시장 시드, 3~120 사이 정수 턴 수와 참가자 코드(영문·숫자·하이픈·밑줄)를 확인하세요.';
+        return;
+      }
+      e.submitter.disabled = true;
+      await queue;
+      await locked(() => {
+        const arm = mode === 'research' ? allocate(participant) : 'assistant';
+        session = S.create({
+          id: idNew(),
+          participant,
+          seed,
+          limit,
+          mode,
+          arm
+        });
+        alignMarket();
+        readUI();
+        resetFilters();
+        view = 'trade';
+        S.event(session, market, 'terminal_open', {
+          code: selected,
+          news_date: market.dates.at(-1)
+        });
+        register(session);
+      });
+      closeDialog();
+      render();
+      notify('새 세션을 시작했습니다.');
+    };
+  }
+  function finish() {
+    const a = S.account(session, market);
+    openDialog('모의투자 결과', `<p>${session.limit}개 거래일의 주문과 마지막 주가 변동을 모두 반영했습니다.</p><div class="ending"><div><small>최종 평가자산</small><b>${won(a.equity)}</b></div><div><small>누적 손익</small><b class="${tone(a.profit)}">${signed(a.profit)}원</b></div><div><small>누적 수익률</small><b>${percent(a.profit / session.initialCash * 100)}</b></div><div><small>체결 주문</small><b>${session.orders.length}건</b></div></div><div class="dialog-actions"><button class="primary" id="finish-export">기록 내보내기</button><button class="secondary" id="finish-records">투자 기록 보기</button></div>`);
+    $('finish-export').onclick = () => exportDialog(session, market);
+    $('finish-records').onclick = () => {
+      closeDialog();
+      switchView('records');
+    };
+  }
+  function csvCell(v) {
+    if (v == null) return '';
+    let str = String(v);
+    if (typeof v === 'string' && /^[=+@\-\t\r]/.test(str)) str = "'" + str;
+    return `"${str.replaceAll('"', '""')}"`;
+  }
+  function csv(rows, headers) {
+    return '\ufeff' + [headers.map(csvCell).join(','), ...rows.map(row => headers.map(k => csvCell(row[k])).join(','))].join('\r\n');
+  }
+  function download(name, data, type) {
+    const url = URL.createObjectURL(new Blob([data], {
+      type
+    }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  function exportDialog(s, m) {
+    openDialog('연구 기록 내보내기', `<p>${esc(s.participant)} · ${s.steps}/${s.limit}턴 완료 · 체결 ${s.orders.length}건</p><div class="export-options"><button class="secondary" data-export="turns">턴별 의사결정 CSV${icon('download')}</button><button class="secondary" data-export="orders">주문별 체결 CSV${icon('download')}</button><button class="secondary" data-export="events">열람·개입 이벤트 CSV${icon('download')}</button><button class="secondary" data-export="json">전체 기록 JSON · 공개 시장 데이터 포함${icon('download')}</button></div><p class="export-hint">진행 중인 턴은 open으로 표시됩니다. CSV는 UTF-8 형식으로 저장됩니다.</p>`);
+    all('[data-export]', $('dialog')).forEach(btn => btn.onclick = () => {
+      const kind = btn.dataset.export,
+        meta = S.metadata(s),
+        turns = S.turnRows(s, m),
+        name = `TurnLab_${s.participant}_${s.id}_${kind}`;
+      if (kind === 'json') {
+        const bundle = {
+          metadata: meta,
+          exported_at_utc: new Date().toISOString(),
+          as_of: m.dates.at(-1),
+          news_match_probability: .6,
+          groups: M.GROUPS,
+          turns,
+          orders: s.orders,
+          events: s.events,
+          positions: s.positions,
+          account: S.account(s, m),
+          market_dates: m.dates,
+          index: m.index,
+          stocks: m.stocks.map(x => ({
+            code: x.code,
+            name: x.name,
+            sector: x.sector,
+            group: x.group.id,
+            shares: x.shares,
+            initial_cap_krw: x.initialCap,
+            eps: x.eps,
+            bps: x.bps,
+            foreign_pct: x.foreign,
+            dividend: x.dividend,
+            bars: x.bars.map(b => ({
+              ...b,
+              news: M.story(x, b)
+            }))
+          }))
+        };
+        download(name + '.json', JSON.stringify(bundle), 'application/json;charset=utf-8');
+      } else {
+        const rows = kind === 'orders' ? s.orders : kind === 'events' ? s.events : turns;
+        const fixed = kind === 'orders' ? ['seq', 'turn', 'date', 'time_utc', 'code', 'name', 'group', 'side', 'qty', 'price', 'amount', 'observed_return_pct', 'surge', 'news_sign', 'realized_pnl', 'cash_before', 'cash_after', 'position_after', 'entry_equity_change', 'loss_at_entry', 'phase', 'advice_for_stock_seen', 'any_advice_seen'] : kind === 'events' ? ['seq', 'turn', 'date', 'time_utc', 'type', 'code', 'news_date', 'news_sign', 'order_seq', 'model', 'k', 'median_move_pct', 'text'] : Object.keys(turns[0]);
+        const keys = [...new Set([...Object.keys(meta), ...fixed, ...rows.flatMap(Object.keys)])];
+        download(name + '.csv', csv(rows.map(row => ({
+          ...meta,
+          ...row
+        })), keys), 'text/csv;charset=utf-8');
+      }
+      notify('기록 파일을 내보냈습니다.');
+    });
+  }
+  all('[data-view]').forEach(b => b.onclick = () => switchView(b.dataset.view));
+  $('brand').onclick = () => switchView('trade');
+  $('to-records').onclick = () => switchView('records');
+  $('help').onclick = help;
+  $('setup').onclick = setup;
+  $('export').onclick = () => exportDialog(session, market);
+  $('stock-search').oninput = stocks;
+  $('group-filter').onchange = stocks;
+  $('all-stocks').onclick = () => {
+    onlyFavorites = false;
+    stocks();
+  };
+  $('favorites').onclick = () => {
+    onlyFavorites = true;
+    stocks();
+  };
+  $('stock-list').onclick = e => {
+    const b = e.target.closest('[data-stock]');
+    if (b) selectStock(b.dataset.stock);
+  };
+  $('favorite-toggle').onclick = () => {
+    favorites = favorites.includes(selected) ? favorites.filter(x => x !== selected) : [...favorites, selected];
+    saveUI();
+    render();
+  };
+  all('[data-range]').forEach(b => b.onclick = () => {
+    range = +b.dataset.range;
+    saveUI();
+    quote();
+    C.paintIcons();
+  });
+  $('news-list').onclick = e => {
+    const b = e.target.closest('[data-story]');
+    if (b) newsArticle(b.dataset.story);
+  };
+  $('all-news').onclick = newsArchive;
+  function sideTo(value) {
+    side = value;
+    $('quantity').value = '1';
+    order();
+  }
+  $('buy-tab').onclick = () => sideTo('buy');
+  $('sell-tab').onclick = () => sideTo('sell');
+  $('quantity').oninput = order;
+  $('qty-minus').onclick = () => {
+    $('quantity').value = String(Math.max(0, (quantity() || 0) - 1));
+    order();
+  };
+  $('qty-plus').onclick = () => {
+    $('quantity').value = String(Math.min(999999999999, (quantity() || 0) + 1));
+    order();
+  };
+  all('[data-allocation]').forEach(b => b.onclick = () => {
+    $('quantity').value = String(Math.floor(maxQty() * +b.dataset.allocation / 100));
+    order();
+  });
+  $('order-form').onsubmit = async e => {
+    e.preventDefault();
+    const qty = quantity(),
+      code = selected,
+      orderSide = side,
+      msg = adviceMessage;
+    recordVisibleAdvice();
+    try {
+      const ok = await commit(() => {
+        if (msg && adviceVisible() && selected === code) S.recordAdvice(session, market, code, msg);
+        S.trade(session, market, orderSide, code, qty);
+      });
+      if (ok) notify(`${market.byCode[code].name} ${money(qty)}주 ${orderSide === 'buy' ? '매수' : '매도'} 체결`);
+    } catch (error) {
+      $('order-error').textContent = error.message;
+      $('order-error').hidden = false;
+    }
+  };
+  $('next').onclick = async () => {
+    if (S.done(session)) {
+      finish();
+      return;
+    }
+    if (advancing) return;
+    advancing = true;
+    $('next').disabled = true;
+    try {
+      const ok = await commit(() => {
+        S.next(session, market);
+        $('quantity').value = '1';
+      });
+      if (ok && S.done(session)) finish();else if (ok) notify(`${S.turn(session)}턴 · 새로운 거래일이 열렸습니다.`);
+    } catch (e) {
+      notify(e.message);
+    } finally {
+      setTimeout(() => {
+        advancing = false;
+        $('next').disabled = false;
+      }, 220);
+    }
+  };
+  all('[data-record]').forEach(b => b.onclick = () => {
+    recordTab = b.dataset.record;
+    records();
+    C.paintIcons();
+  });
+  for (const id of ['record-holdings', 'held-table']) $(id).onclick = e => {
+    const b = e.target.closest('[data-holding]');
+    if (b) {
+      view = 'trade';
+      selectStock(b.dataset.holding);
+      window.scrollTo({
+        top: 0,
+        behavior: 'instant'
+      });
+    }
+  };
+  new ResizeObserver(() => {
+    C.spark($('index-spark'), market.index.slice(-30));
+    if (view === 'trade') chart.draw();else C.equity($('equity-chart'), [session.initialCash, ...session.turns.map(t => t.equity_after_move)]);
+  }).observe(document.querySelector('.workspace'));
+  new IntersectionObserver(recordVisibleAdvice, {
+    threshold: [0, .5, 1]
+  }).observe($('advice-panel'));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) recordVisibleAdvice();
+  });
+  window.addEventListener('storage', e => {
+    if (e.key === keyPrefix + 'active' || e.key === keyPrefix + `s.${session.id}`) {
+      refreshSession();
+      render();
+    }
+  });
+  render();
+  if (!S.done(session)) log('terminal_open', {
+    code: selected,
+    news_date: market.dates.at(-1)
+  });
+})();
+
+</script>
 </body>
 </html>
